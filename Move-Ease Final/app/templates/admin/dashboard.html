@@ -1,0 +1,191 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Dashboard - MoveEase Admin{% endblock %}
+{% block header_title %}Dashboard{% endblock %}
+{% block header_subtitle %}Overview of system performance and activities{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <!-- Stats Row -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-3">
+      <div class="glass-panel p-4 h-100 position-relative overflow-hidden" style="border-radius: 16px;">
+        <div class="position-absolute top-0 end-0 p-3 opacity-10">
+          <i class="bi bi-people-fill display-1 text-primary"></i>
+        </div>
+        <h6 class="text-secondary text-uppercase small fw-bold letter-spacing-1">Total Customers</h6>
+        <h2 class="display-5 fw-bold text-white mb-0 mt-2">{{ customer_count or 0 }}</h2>
+        <div class="mt-2 text-success small"><i class="bi bi-arrow-up"></i> Active User Base</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="glass-panel p-4 h-100 position-relative overflow-hidden" style="border-radius: 16px;">
+        <div class="position-absolute top-0 end-0 p-3 opacity-10">
+          <i class="bi bi-truck display-1 text-info"></i>
+        </div>
+        <h6 class="text-secondary text-uppercase small fw-bold letter-spacing-1">Truck Owners</h6>
+        <h2 class="display-5 fw-bold text-white mb-0 mt-2">{{ truckowner_count or 0 }}</h2>
+        <div class="mt-2 text-info small">Fleet Partners</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="glass-panel p-4 h-100 position-relative overflow-hidden" style="border-radius: 16px;">
+        <div class="position-absolute top-0 end-0 p-3 opacity-10">
+          <i class="bi bi-calendar-check display-1 text-warning"></i>
+        </div>
+        <h6 class="text-secondary text-uppercase small fw-bold letter-spacing-1">Total Bookings</h6>
+        <h2 class="display-5 fw-bold text-white mb-0 mt-2">{{ booking_count or 0 }}</h2>
+        <div class="mt-2 text-warning small">{{ pending_count or 0 }} Pending Approval</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="glass-panel p-4 h-100 position-relative overflow-hidden" style="border-radius: 16px;">
+        <div class="position-absolute top-0 end-0 p-3 opacity-10">
+          <i class="bi bi-star display-1 text-danger"></i>
+        </div>
+        <h6 class="text-secondary text-uppercase small fw-bold letter-spacing-1">Avg Rating</h6>
+        <h2 class="display-5 fw-bold text-white mb-0 mt-2">{{ avg_rating|round(1) if avg_rating else 'N/A' }}</h2>
+        <div class="mt-2 text-secondary small">Customer Satisfaction</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-8">
+      <div class="glass-panel p-4 h-100" style="border-radius: 16px;">
+        <h5 class="text-white mb-4">Booking Analytics</h5>
+        <canvas id="bookingChart" height="100"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="glass-panel p-4 h-100" style="border-radius: 16px;">
+        <h5 class="text-white mb-4">Task Status</h5>
+        <div class="d-flex justify-content-center">
+          <div style="width: 250px; height: 250px;">
+            <canvas id="statusChart"></canvas>
+          </div>
+        </div>
+        <div class="mt-4 text-center">
+          <div class="d-flex justify-content-center gap-3">
+            <div class="d-flex align-items-center gap-2">
+              <span class="d-inline-block rounded-circle"
+                style="width: 10px; height: 10px; background: #3b82f6;"></span>
+              <span class="text-secondary small">Completed</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="d-inline-block rounded-circle"
+                style="width: 10px; height: 10px; background: #eab308;"></span>
+              <span class="text-secondary small">Pending</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions / Activity -->
+  <div class="row g-4 mb-4">
+    <!-- Quick Actions -->
+    <div class="col-lg-8">
+      <div class="glass-panel p-4" style="border-radius: 16px;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h5 class="text-white mb-0">Quick Actions</h5>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <a href="{{ url_for('admin.staff_inactive_list') }}"
+              class="btn btn-outline-light w-100 py-3 border-secondary border-opacity-50">
+              <i class="bi bi-person-check me-2"></i> Approve New Staff
+            </a>
+          </div>
+          <div class="col-md-4">
+            <a href="{{ url_for('admin.booking_list') }}"
+              class="btn btn-outline-light w-100 py-3 border-secondary border-opacity-50">
+              <i class="bi bi-list-check me-2"></i> Review Bookings
+            </a>
+          </div>
+          <div class="col-md-4">
+            <a href="{{ url_for('admin.pricing_management') }}"
+              class="btn btn-outline-light w-100 py-3 border-secondary border-opacity-50">
+              <i class="bi bi-gear me-2"></i> Manage Pricing
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Recent Reviews -->
+    <div class="col-lg-4">
+      <div class="glass-panel p-4" style="border-radius: 16px;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h5 class="text-white mb-0">Customer Reviews</h5>
+        </div>
+        <div class="text-center py-4">
+          <i class="bi bi-star-fill display-4 text-warning mb-3"></i>
+          <h6 class="text-white mb-3">Review Management</h6>
+          <p class="text-secondary mb-4">View and manage all customer feedback</p>
+          <a href="{{ url_for('admin.reviews_list') }}" class="btn btn-primary w-100">
+            <i class="bi bi-eye me-2"></i>View All Reviews
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Styles
+  Chart.defaults.color = '#94a3b8';
+  Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.05)';
+
+  // Status Chart
+  const ctxStatus = document.getElementById('statusChart').getContext('2d');
+  new Chart(ctxStatus, {
+    type: 'doughnut',
+    data: {
+      labels: ['Completed', 'Pending', 'Other'],
+      datasets: [{
+        data: [{{ completed_count or 0 }}, {{ pending_count or 0 }}, {{ (booking_count or 0) - (completed_count or 0) - (pending_count or 0) }}],
+  backgroundColor: ['#3b82f6', '#eab308', '#64748b'],
+    borderWidth: 0,
+      hoverOffset: 4
+            }]
+        },
+  options: {
+    cutout: '75%',
+      plugins: {
+      legend: { display: false }
+    }
+  }
+    });
+
+  // Dummy Line Chart for Visuals
+  const ctxBooking = document.getElementById('bookingChart').getContext('2d');
+  new Chart(ctxBooking, {
+    type: 'line',
+    data: {
+      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      datasets: [{
+        label: 'New Bookings',
+        data: [12, 19, 15, 25, 22, 30, 28], // Dummy data
+        borderColor: '#3b82f6',
+        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+        fill: true,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: { beginAtZero: true }
+      }
+    }
+  });
+</script>
+{% endblock %}

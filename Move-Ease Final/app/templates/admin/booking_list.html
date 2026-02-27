@@ -1,0 +1,136 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Bookings - MoveEase Admin{% endblock %}
+{% block header_title %}Booking Management{% endblock %}
+{% block header_subtitle %}Overview and management of all move requests{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="glass-panel p-4" style="border-radius: 16px;">
+        <div class="mb-4 d-flex justify-content-between align-items-center">
+            <h4 class="text-white mb-0">All Bookings</h4>
+            <form method="POST" action="{{ url_for('admin.cleanup_unpaid_bookings') }}" class="d-inline">
+                <button type="submit" class="btn btn-warning btn-sm" onclick="return confirm('Cancel all unpaid bookings older than 24 hours?')">
+                    <i class="bi bi-clock-history me-1"></i> Cleanup Unpaid
+                </button>
+            </form>
+        </div>
+
+        {% if bookings %}
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Reference</th>
+                        <th>Customer</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td class="ps-3">
+                            <div class="fw-bold text-white">#{{ booking.ReferenceNumber }}</div>
+                            <small class="text-secondary">{{ booking.BookingDate.strftime('%b %d, %Y') }}</small>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="bg-primary bg-opacity-20 text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                                    style="width: 32px; height: 32px;">
+                                    {{ booking.customer.Name[:1].upper() }}
+                                </div>
+                                <div class="text-white">{{ booking.customer.Name }}</div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if booking.Status == 'Approved' %}
+                            <span
+                                class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-3 rounded-pill">Approved</span>
+                            {% elif booking.Status == 'Pending' %}
+                            <span
+                                class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25 px-3 rounded-pill">Pending</span>
+                            {% elif booking.Status == 'Paid' %}
+                            <span
+                                class="badge bg-primary bg-opacity-25 text-primary border border-primary border-opacity-25 px-3 rounded-pill">Paid</span>
+                            {% elif booking.Status == 'Shifting' %}
+                            <span
+                                class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 px-3 rounded-pill">In
+                                Transit</span>
+                            {% elif booking.Status == 'Completed' %}
+                            <span
+                                class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary border-opacity-25 px-3 rounded-pill">Completed</span>
+                            {% elif booking.Status == 'Rejected' %}
+                            <span
+                                class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25 px-3 rounded-pill">Rejected</span>
+                            {% else %}
+                            <span class="badge bg-secondary px-3 rounded-pill">{{ booking.Status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if booking.payments %}
+                            {% for payment in booking.payments %}
+                            <span
+                                class="text-{{ 'success' if payment.PaymentStatus == 'Paid' else 'danger' }} small fw-bold">
+                                <i class="bi bi-circle-fill me-1" style="font-size: 6px;"></i> {{ payment.Amount }}
+                            </span>
+                            {% endfor %}
+                            {% else %}
+                            <span class="text-secondary small">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('admin.booking_detail', id=booking.BookingID) }}"
+                                    class="btn btn-sm btn-outline-light text-nowrap">
+                                    <i class="bi bi-eye"></i> Details
+                                </a>
+
+                                {% if booking.Status == 'Pending' %}
+                                <form method="POST"
+                                    action="{{ url_for('admin.approve_booking', booking_id=booking.BookingID) }}"
+                                    class="d-inline" onsubmit="return confirm('Approve this booking?')">
+                                    <button type="submit" class="btn btn-sm btn-success bg-gradient"><i
+                                            class="bi bi-check-lg"></i></button>
+                                </form>
+                                <form method="POST"
+                                    action="{{ url_for('admin.reject_booking', booking_id=booking.BookingID) }}"
+                                    class="d-inline" onsubmit="return confirm('Reject this booking?')">
+                                    <button type="submit" class="btn btn-sm btn-danger bg-gradient"><i
+                                            class="bi bi-x-lg"></i></button>
+                                </form>
+                                {% endif %}
+
+                                {% if booking.Status == 'Paid' and not booking.tracking %}
+                                <form method="POST"
+                                    action="{{ url_for('admin.enable_tracking', booking_id=booking.BookingID) }}"
+                                    class="d-inline" onsubmit="return confirm('Enable tracking?')">
+                                    <button type="submit" class="btn btn-sm btn-warning bg-gradient text-dark"
+                                        title="Enable Tracking"><i class="bi bi-geo-alt"></i></button>
+                                </form>
+                                {% elif booking.Status == 'Shifting' %}
+                                <form method="POST"
+                                    action="{{ url_for('admin.complete_booking', booking_id=booking.BookingID) }}"
+                                    class="d-inline" onsubmit="return confirm('Mark completed?')">
+                                    <button type="submit" class="btn btn-sm btn-success bg-gradient"
+                                        title="Mark Completed"><i class="bi bi-flag-fill"></i></button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox fs-1 text-secondary opacity-50"></i>
+            <h5 class="text-white mt-3">No bookings found</h5>
+            <p class="text-secondary">New booking requests will appear here.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

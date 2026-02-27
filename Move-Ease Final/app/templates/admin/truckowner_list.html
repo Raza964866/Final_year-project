@@ -1,0 +1,73 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Truck Owners - MoveEase{% endblock %}
+{% block header_title %}Truck Owners{% endblock %}
+{% block header_subtitle %}Manage partner accounts{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="glass-panel p-4" style="border-radius: 16px;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="text-white mb-0">Registered Owners</h5>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Owner</th>
+                        <th>Contact</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in truckowners %}
+                    <tr>
+                        <td class="ps-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-primary bg-opacity-20 text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                                    style="width: 40px; height: 40px;">
+                                    {{ t.Name[:1].upper() }}
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-white">{{ t.Name }}</div>
+                                    <small class="text-secondary">ID: {{ t.TruckOwnerID }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="text-white mb-1"><i class="bi bi-envelope me-2 text-secondary"></i>{{
+                                    t.Email }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('admin.truckowner_detail', id=t.TruckOwnerID) }}"
+                                    class="btn btn-sm btn-outline-light">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                                <form method="POST"
+                                    action="{{ url_for('admin.delete_truckowner', truckowner_id=t.TruckOwnerID) }}"
+                                    class="d-inline" onsubmit="return confirm('Delete this owner?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="text-center py-5">
+                            <i class="bi bi-people fs-1 text-secondary opacity-50"></i>
+                            <h5 class="text-white mt-3">No truck owners found</h5>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

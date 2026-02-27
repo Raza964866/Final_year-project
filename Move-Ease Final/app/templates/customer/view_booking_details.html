@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Booking #{{ booking.ReferenceNumber }} - MoveEase{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{{ url_for('index') }}">Home</a> <span>/</span> <a href="{{ url_for('customer.dashboard') }}">Dashboard</a>
+<span>/</span> Details
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Header / Actions -->
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <h2 class="mb-0">Booking Details</h2>
+            <div class="d-flex gap-2">
+                {% if booking.Status == 'Approved' %}
+                <a href="{{ url_for('customer.payment', booking_id=booking.BookingID) }}"
+                    class="btn btn-antigravity shadow-lg">
+                    <i class="bi bi-credit-card me-2"></i>Pay Now
+                </a>
+                {% endif %}
+                {% if booking.Status == 'Shifting' and booking.tracking %}
+                <a href="{{ url_for('admin.track_booking', code=booking.tracking[0].TrackingCode) }}"
+                    class="btn btn-primary shadow-lg">
+                    <i class="bi bi-geo-alt me-2"></i>Track Booking
+                </a>
+                {% endif %}
+                {% if booking.Status == 'Completed' %}
+                <a href="{{ url_for('admin.review_form', booking_id=booking.BookingID) }}"
+                    class="btn btn-success shadow-lg">
+                    <i class="bi bi-star me-2"></i>Give Reviews
+                </a>
+                {% endif %}
+                {% set now = moment.utcnow() %}
+                {% set hours_left = ((booking.MoveDate - now).total_seconds() / 3600) %}
+                {% if booking.Status not in ['Canceled', 'Paid', 'Completed'] and booking.CancellationStatus !=
+                'Rejected' and hours_left > 48 %}
+                <button class="btn btn-outline-danger" onclick="cancelBooking({{ booking.BookingID }})">
+                    <i class="bi bi-x-circle me-2"></i>Cancel Booking
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Info Column -->
+    <div class="col-lg-8">
+        <!-- Status & Reference -->
+        <div class="glass-panel p-4 mb-4" style="border-radius: 16px;">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-6">
+                    <label class="text-secondary small mb-1">Reference Number</label>
+                    <div class="text-white fs-5 font-monospace fw-bold">{{ booking.ReferenceNumber }}</div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <label class="text-secondary small mb-1 d-block">Current Status</label>
+                    {% if booking.Status == 'Approved' %}
+                    <span
+                        class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill">Approved</span>
+                    {% elif booking.Status == 'Pending' %}
+                    <span
+                        class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25 px-3 py-2 rounded-pill">Pending</span>
+                    {% elif booking.Status == 'Canceled' %}
+                    <span
+                        class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25 px-3 py-2 rounded-pill">Canceled</span>
+                    {% elif booking.Status == 'Completed' %}
+                    <span
+                        class="badge bg-primary bg-opacity-25 text-primary border border-primary border-opacity-25 px-3 py-2 rounded-pill">Completed</span>
+                    {% else %}
+                    <span class="badge bg-secondary px-3 py-2 rounded-pill">{{ booking.Status }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Route & Schedule -->
+        <div class="glass-panel p-4 mb-4 position-relative overflow-hidden" style="border-radius: 16px;">
+            <h5 class="mb-4 text-primary"><i class="bi bi-map me-2"></i>Route Information</h5>
+
+            <!-- Timeline -->
+            <div class="position-relative ps-4 border-start border-secondary border-opacity-25 ms-2">
+                <div class="mb-5 position-relative">
+                    <span
+                        class="position-absolute top-0 start-0 translate-middle bg-primary rounded-circle border border-dark"
+                        style="width: 12px; height: 12px; left: -1px;"></span>
+                    <label class="text-secondary small mb-1">Pickup Location</label>
+                    <p class="text-white mb-0 fs-5">{{ booking.PickupAddress }}</p>
+                </div>
+                <div class="position-relative">
+                    <span
+                        class="position-absolute top-0 start-0 translate-middle bg-danger rounded-circle border border-dark"
+                        style="width: 12px; height: 12px; left: -1px;"></span>
+                    <label class="text-secondary small mb-1">Destination</label>
+                    <p class="text-white mb-0 fs-5">{{ booking.DropoffAddress }}</p>
+                </div>
+            </div>
+
+            <hr class="border-secondary border-opacity-25 my-4">
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="p-3 rounded bg-dark bg-opacity-50 text-primary">
+                            <i class="bi bi-calendar-event fs-4"></i>
+                        </div>
+                        <div>
+                            <label class="text-secondary small">Scheduled Date</label>
+                            <div class="text-white fw-bold">{{ booking.MoveDate.strftime('%B %d, %Y') }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="p-3 rounded bg-dark bg-opacity-50 text-info">
+                            <i class="bi bi-clock fs-4"></i>
+                        </div>
+                        <div>
+                            <label class="text-secondary small">Scheduled Time</label>
+                            <div class="text-white fw-bold">{{ booking.MoveDate.strftime('%I:%M %p') }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logistics -->
+        <div class="glass-panel p-4" style="border-radius: 16px;">
+            <h5 class="mb-4 text-primary"><i class="bi bi-truck me-2"></i>Logistics</h5>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label class="text-secondary small">Service Type</label>
+                    <div class="text-white fw-medium">{{ booking.ServiceType }}</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="text-secondary small">Truck Requirements</label>
+                    <div class="text-white fw-medium">{{ booking.NumberOfTrucks }}x {{ booking.TruckType }}</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="text-secondary small">Estimated Distance</label>
+                    <div class="text-white fw-medium">{% if booking.Distance %}{{ booking.Distance }} km{% else
+                        %}Pending{% endif %}</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="text-secondary small">Created On</label>
+                    <div class="text-white fw-medium">{{ booking.BookingDate.strftime('%b %d, %Y') }}</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Side Column -->
+    <div class="col-lg-4">
+        <!-- Payment Summary -->
+        <div class="glass-panel p-4 mb-4"
+            style="border-radius: 16px; background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.9));">
+            <h5 class="mb-4 text-white">Payment Details</h5>
+
+            {% if payment %}
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-secondary">Amount Paid</span>
+                <span class="text-success fw-bold">PKR {{ payment.Amount }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-secondary">Method</span>
+                <span class="text-white text-capitalize">{{ payment.PaymentMethod }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-secondary">Status</span>
+                <span class="badge bg-success bg-opacity-25 text-success">Paid</span>
+            </div>
+            <div class="mt-3 pt-3 border-top border-secondary border-opacity-25 small text-center text-secondary">
+                Transaction ID: <br><span class="font-monospace text-white">{{ payment.TransactionID }}</span>
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <div class="mb-3">
+                    <i class="bi bi-wallet2 fs-2 text-secondary opacity-50"></i>
+                </div>
+                <p class="text-secondary mb-3">No payment record found yet.</p>
+                {% if booking.Status == 'Approved' %}
+                <a href="{{ url_for('customer.payment', booking_id=booking.BookingID) }}"
+                    class="btn btn-sm btn-antigravity w-100">Pay Now</a>
+                {% else %}
+                <p class="small text-muted fst-italic">Payment will be available after approval.</p>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Assigned Driver (If any) -->
+        {% if booking.AssignedTruck %}
+        <div class="glass-panel p-4" style="border-radius: 16px;">
+            <h5 class="mb-4 text-white">Driver Info</h5>
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+                    style="width: 50px; height: 50px;">
+                    TD
+                </div>
+                <div>
+                    <h6 class="mb-0 text-white">Truck #{{ booking.AssignedTruck }}</h6>
+                    <small class="text-secondary">Assigned Driver</small>
+                </div>
+            </div>
+            <div class="mt-3 d-grid">
+                <button class="btn btn-outline-light btn-sm"><i class="bi bi-telephone me-2"></i>Contact Driver</button>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function cancelBooking(bookingId) {
+        if (confirm('Are you sure you want to cancel this booking?')) {
+            fetch("{{ url_for('customer.confirm_cancel_booking', booking_id=0) }}".replace('/0', '/' + bookingId), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            }).then(response => {
+                if (response.ok) {
+                    window.location.reload();
+                } else {
+                    alert('Failed to cancel booking.');
+                }
+            });
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Reviews - MoveEase Admin{% endblock %}
+{% block header_title %}Customer Reviews{% endblock %}
+{% block header_subtitle %}Reviews organized by booking{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="glass-panel p-4" style="border-radius: 16px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h5 class="text-white mb-0">Bookings with Reviews</h5>
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+      </a>
+    </div>
+    
+    {% if bookings_with_reviews %}
+    <div class="table-responsive">
+      <table class="table table-dark table-hover mb-0" style="background: transparent;">
+        <thead>
+          <tr style="border-bottom: 1px solid var(--border-light);">
+            <th class="py-3 text-secondary">Booking Reference</th>
+            <th class="py-3 text-secondary">Customer</th>
+            <th class="py-3 text-secondary">Move Date</th>
+            <th class="py-3 text-secondary">Reviews Count</th>
+            <th class="py-3 text-secondary">Avg Rating</th>
+            <th class="py-3 text-secondary text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for booking_data in bookings_with_reviews %}
+          {% set booking = booking_data[0] %}
+          {% set customer = booking_data[1] %}
+          {% set review_count = booking_data[2] %}
+          {% set avg_rating = booking_data[3] %}
+          <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+            <td class="py-3">
+              <div class="text-white fw-medium">{{ booking.ReferenceNumber }}</div>
+              <div class="text-secondary small">{{ booking.Status }}</div>
+            </td>
+            <td class="py-3">
+              <div class="text-white">{{ customer.Name }}</div>
+              <div class="text-secondary small">{{ customer.Email }}</div>
+            </td>
+            <td class="py-3 text-white">
+              {{ booking.MoveDate.strftime('%b %d, %Y') if booking.MoveDate else 'N/A' }}
+            </td>
+            <td class="py-3">
+              <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 rounded-pill px-3">
+                {{ review_count }} Reviews
+              </span>
+            </td>
+            <td class="py-3">
+              <div class="text-warning">
+                {% for i in range(avg_rating|round|int) %}
+                <i class="bi bi-star-fill"></i>
+                {% endfor %}
+                {% for i in range(5 - (avg_rating|round|int)) %}
+                <i class="bi bi-star"></i>
+                {% endfor %}
+              </div>
+              <div class="text-secondary small">{{ "%.1f"|format(avg_rating) }}/5</div>
+            </td>
+            <td class="py-3 text-end">
+              <a href="{{ url_for('admin.booking_reviews', booking_id=booking.BookingID) }}" 
+                 class="btn btn-sm btn-primary">
+                <i class="bi bi-eye me-1"></i>View Reviews
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+      <i class="bi bi-star display-1 text-secondary opacity-25"></i>
+      <h4 class="text-secondary mt-3">No Reviews Yet</h4>
+      <p class="text-secondary">Customer reviews will appear here once bookings are completed.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

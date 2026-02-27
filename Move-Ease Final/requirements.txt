@@ -1,0 +1,25 @@
+Flask
+Flask-SQLAlchemy
+Flask-Mail
+Flask-MySQLdb
+python-dotenv
+stripe
+requests
+wtforms
+email-validator
+
+# AI & Voice Dependencies
+langgraph
+langchain
+langchain-groq
+langchain-community
+chromadb
+pypdf
+sentence-transformers
+groq
+cartesia
+geopy
+langchain-huggingface
+langchain-chroma
+tf-keras
+numpy<2.0

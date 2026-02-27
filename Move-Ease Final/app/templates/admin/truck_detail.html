@@ -1,0 +1,92 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Truck {{ truck.TruckNumber }} - Admin{% endblock %}
+{% block header_title %}Vehicle Details{% endblock %}
+{% block header_subtitle %}Detailed truck profile and owner info{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Main Info -->
+        <div class="col-lg-8">
+            <div class="glass-panel p-4 mb-4" style="border-radius: 16px;">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="bg-dark border border-secondary border-opacity-25 rounded d-flex align-items-center justify-content-center"
+                            style="width: 64px; height: 64px;">
+                            <i class="bi bi-truck text-white fs-3"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-white mb-0">{{ truck.TruckNumber }}</h4>
+                            <div class="text-secondary">{{ truck.TruckType }} • ID: {{ truck.TruckID }}</div>
+                        </div>
+                    </div>
+                    {% if truck.Status == 'Available' %}
+                    <span
+                        class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill">Available</span>
+                    {% elif truck.Status == 'In Transit' %}
+                    <span
+                        class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25 px-3 py-2 rounded-pill">In
+                        Transit</span>
+                    {% else %}
+                    <span class="badge bg-secondary px-3 py-2 rounded-pill">{{ truck.Status }}</span>
+                    {% endif %}
+                </div>
+
+                <h6 class="text-secondary small text-uppercase fw-bold mb-3">Vehicle Specs</h6>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="p-3 bg-dark bg-opacity-50 rounded border border-secondary border-opacity-25">
+                            <label class="text-secondary small mb-1">Registration</label>
+                            <div class="text-white">{{ truck.TruckNumber }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 bg-dark bg-opacity-50 rounded border border-secondary border-opacity-25">
+                            <label class="text-secondary small mb-1">Type</label>
+                            <div class="text-white">{{ truck.TruckType }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <a href="{{ url_for('admin.truck_list') }}" class="btn btn-outline-light">Back to List</a>
+                    {% if truck.Status == 'Pending' %}
+                    <form method="POST" action="{{ url_for('admin.approve_truck', truck_id=truck.TruckID) }}">
+                        <button type="submit" class="btn btn-success bg-gradient px-4">Approve Truck</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar / Owner Info -->
+        <div class="col-lg-4">
+            <div class="glass-panel p-4" style="border-radius: 16px;">
+                <h6 class="text-secondary small text-uppercase fw-bold mb-4">Owner Information</h6>
+
+                <div class="text-center mb-4">
+                    <div class="bg-gradient-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3 shadow-lg"
+                        style="width: 80px; height: 80px; background: linear-gradient(135deg, #0d6efd, #0dcaf0);">
+                        <span class="text-white display-6 fw-bold">{{ truck.truck_owner.Name[:1].upper() }}</span>
+                    </div>
+                    <h5 class="text-white mb-1">{{ truck.truck_owner.Name }}</h5>
+                    <a href="{{ url_for('admin.truckowner_detail', id=truck.truck_owner.TruckOwnerID) }}"
+                        class="btn btn-sm btn-link text-decoration-none">View Profile</a>
+                </div>
+
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex justify-content-between border-bottom border-secondary border-opacity-25 pb-2">
+                        <span class="text-secondary">Email</span>
+                        <span class="text-white text-end">{{ truck.truck_owner.Email }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between border-bottom border-secondary border-opacity-25 pb-2">
+                        <span class="text-secondary">Phone</span>
+                        <span class="text-white text-end">{{ truck.truck_owner.Phone or 'N/A' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

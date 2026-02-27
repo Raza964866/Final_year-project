@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Booking Confirmed - MoveEase{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{{ url_for('index') }}">Home</a> <span>/</span> <a href="{{ url_for('customer.dashboard') }}">Dashboard</a>
+<span>/</span> Confirmation
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="glass-panel p-5 text-center" style="border-radius: 24px;">
+            <!-- Success Icon -->
+            <div class="mb-4">
+                <div
+                    style="width: 80px; height: 80px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; box-shadow: 0 0 30px rgba(34, 197, 94, 0.4);">
+                    <i class="bi bi-check-lg text-white" style="font-size: 2.5rem;"></i>
+                </div>
+            </div>
+
+            <h2 class="text-white mb-2">Booking Request Received!</h2>
+            <p class="text-secondary mb-4 lead">Reference Number: <span class="text-white font-monospace fw-bold">{{
+                    booking.ReferenceNumber }}</span></p>
+
+            <!-- Status Banner -->
+            {% if booking.Status == 'Pending' %}
+            <div class="alert bg-warning text-dark mb-5 d-flex align-items-center justify-content-center gap-3 py-4"
+                style="border-radius: 12px; border: 2px solid #ffc107;">
+                <i class="bi bi-hourglass-split fs-3 text-dark"></i>
+                <div class="text-start">
+                    <h5 class="mb-1 fw-bold text-dark">Awaiting Admin Approval</h5>
+                    <div class="text-dark">We are reviewing your request. You'll be notified once approved.</div>
+                </div>
+            </div>
+            {% elif booking.Status == 'Approved' %}
+            <div class="alert alert-success bg-opacity-10 border-success border-opacity-25 text-success mb-5 d-flex align-items-center justify-content-center gap-3 py-3"
+                style="border-radius: 12px; backdrop-filter: blur(10px);">
+                <i class="bi bi-check-circle-fill fs-4"></i>
+                <div class="text-start">
+                    <h6 class="mb-0 fw-bold">Booking Approved!</h6>
+                    <small>Your booking is confirmed. Please proceed to payment.</small>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Booking Summary Card -->
+            <div class="bg-dark bg-opacity-50 rounded-4 p-4 mb-4 text-start border border-secondary border-opacity-25">
+                <h5 class="text-primary mb-3"><i class="bi bi-receipt me-2"></i>Booking Summary</h5>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="text-secondary small">Pickup Location</label>
+                        <div class="text-white fw-medium">{{ booking.PickupAddress }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-secondary small">Destination</label>
+                        <div class="text-white fw-medium">{{ booking.DropoffAddress }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-secondary small">Date & Time</label>
+                        <div class="text-white fw-medium">{{ booking.MoveDate.strftime('%B %d, %Y') }} at {{
+                            booking.MoveDate.strftime('%I:%M %p') }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-secondary small">Truck Type</label>
+                        <div class="text-white fw-medium">{{ booking.TruckType }} ({{ booking.NumberOfTrucks }}x)</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-secondary small">Staff (Loaders)</label>
+                        <div class="text-white fw-medium">{{ staff_count }} Loaders Included</div>
+                    </div>
+                </div>
+
+                <hr class="border-secondary border-opacity-25 my-4">
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-secondary">Estimated Total ({% if booking.Distance %}{{ booking.Distance }} km{%
+                        else %}Pending Calculation{% endif %})</span>
+                    <span class="text-white fs-4 fw-bold">PKR {{ total_price }}</span>
+                </div>
+            </div>
+
+            <!-- Pricing Breakdown -->
+            <div class="bg-dark bg-opacity-50 rounded-4 p-4 mb-4 text-start border border-secondary border-opacity-25">
+                <h5 class="text-primary mb-3"><i class="bi bi-calculator me-2"></i>Pricing Breakdown</h5>
+                
+                {% set truck_types_list = booking.TruckType.split(', ') if ',' in booking.TruckType else [booking.TruckType] %}
+                
+                <div class="row g-3">
+                    <div class="col-12">
+                        {% for truck_type in truck_types_list %}
+                            {% set rates = truck_rates.get(truck_type, {'base': 0, 'distance': 100}) %}
+                            <div class="d-flex justify-content-between align-items-center py-1">
+                                <span class="text-secondary">{{ truck_type }} Base Price</span>
+                                <span class="text-white">PKR {{ "{:,.0f}".format(rates.base|float) }}</span>
+                            </div>
+                        {% endfor %}
+                        
+                        <hr class="border-secondary border-opacity-25 my-2">
+                        <div class="d-flex justify-content-between align-items-center py-2">
+                            <span class="text-secondary">Total Base Price ({{ truck_types_list|length }} trucks)</span>
+                            <span class="text-white">PKR {{ "{:,.0f}".format(base_rate) }}</span>
+                        </div>
+                        
+                        {% if booking.Distance %}
+                        {% for truck_type in truck_types_list %}
+                            {% set rates = truck_rates.get(truck_type, {'base': 0, 'distance': 100}) %}
+                            <div class="d-flex justify-content-between align-items-center py-1">
+                                <span class="text-secondary">{{ truck_type }} Distance Charges ({{ "%.2f"|format(booking.Distance) }} km × PKR {{ "{:,.0f}".format(rates.distance|float) }}/km)</span>
+                                <span class="text-white">PKR {{ "{:,.0f}".format(booking.Distance|float * rates.distance|float) }}</span>
+                            </div>
+                        {% endfor %}
+                        {% endif %}
+                        
+                        <hr class="border-secondary border-opacity-25 my-2">
+                        <div class="d-flex justify-content-between align-items-center py-2">
+                            <span class="text-white fw-medium">Total Amount</span>
+                            <span class="text-white fw-bold fs-5">PKR {{ "{:,.0f}".format(total_price) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{{ url_for('customer.dashboard') }}" class="btn btn-outline-light btn-lg px-4">Go to
+                    Dashboard</a>
+
+                {% if booking.Status == 'Approved' %}
+                <a href="{{ url_for('customer.payment', booking_id=booking.BookingID) }}"
+                    class="btn btn-antigravity btn-lg px-4 shadow-lg">Proceed to Payment <i
+                        class="bi bi-arrow-right ms-2"></i></a>
+                {% else %}
+                <a href="{{ url_for('customer.booking') }}" class="btn btn-primary btn-lg px-4">Book Another Move</a>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

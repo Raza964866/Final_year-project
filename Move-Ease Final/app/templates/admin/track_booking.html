@@ -1,0 +1,170 @@
+{% extends "customer/base.html" %}
+
+{% block title %}Track Your Move - MoveEase{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    #map {
+        height: 500px;
+        width: 100%;
+        border-radius: 16px;
+        z-index: 1;
+    }
+
+    .leaflet-popup-content-wrapper {
+        background: rgba(15, 23, 42, 0.9);
+        backdrop-filter: blur(10px);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .leaflet-popup-tip {
+        background: rgba(15, 23, 42, 0.9);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="py-5 mt-5">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="text-center mb-5" data-aos="fade-up">
+                    <h2 class="display-5 fw-bold text-white mb-2">Live Tracking</h2>
+                    <p class="text-secondary text-uppercase letter-spacing-1">Real-time shipment updates</p>
+                </div>
+
+                <div class="row g-4" data-aos="fade-up" data-aos-delay="100">
+                    <!-- Tracking Info -->
+                    <div class="col-lg-4">
+                        <div class="glass-panel p-4 h-100" style="border-radius: 20px;">
+                            <h5 class="text-white mb-4"><i class="bi bi-box-seam me-2 text-primary"></i>Shipment Info
+                            </h5>
+
+                            <div class="mb-4">
+                                <label class="text-secondary small text-uppercase fw-bold mb-1">Booking Ref</label>
+                                <div class="text-white fs-5 font-monospace">{{ tracking.booking.ReferenceNumber }}</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="text-secondary small text-uppercase fw-bold mb-1">Customer</label>
+                                <div class="text-white">{{ tracking.booking.customer.Name }}</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="text-secondary small text-uppercase fw-bold mb-1">Move Date</label>
+                                <div class="text-white">{{ tracking.booking.MoveDate.strftime('%b %d, %Y') }}</div>
+                                <div class="text-secondary small">{{ tracking.booking.MoveDate.strftime('%I:%M %p') }}
+                                </div>
+                            </div>
+
+                            <hr class="border-secondary border-opacity-25 my-4">
+
+                            <div id="status" class="alert alert-dark border-secondary border-opacity-25 text-white">
+                                <div class="d-flex gap-2 align-items-center">
+                                    <div class="spinner-grow spinner-grow-sm text-primary" role="status"></div>
+                                    <span>Connecting...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Map -->
+                    <div class="col-lg-8">
+                        <div class="glass-panel p-2" style="border-radius: 20px;">
+                            <div id="map"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    let map, marker;
+    const trackingCode = '{{ tracking.TrackingCode }}';
+
+    function initMap() {
+        // Default location (Center)
+        const defaultLocation = [31.5204, 74.3587];
+
+        // Initialize map with dark theme tiles if possible, or standard
+        map = L.map('map').setView(defaultLocation, 13);
+
+        // Light/White Map Style
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Check if we have existing location
+        {% if tracking.Latitude and tracking.Longitude %}
+        const currentLocation = [{{ tracking.Latitude }}, {{ tracking.Longitude }}];
+        updateMap(currentLocation, '{{ tracking.LastUpdated.strftime("%H:%M:%S") if tracking.LastUpdated else "Just now" }}');
+        {% else %}
+        document.getElementById('status').innerHTML = '<div class="d-flex align-items-center gap-2"><i class="bi bi-hourglass-split text-warning"></i><span>Waiting for driver to start...</span></div>';
+        document.getElementById('status').className = 'alert alert-warning border-warning border-opacity-25 bg-warning bg-opacity-10 text-white';
+        {% endif %}
+
+    // Poll for location updates every 5 seconds
+    setInterval(checkForUpdates, 5000);
+    }
+
+    function updateMap(location, time) {
+        if (marker) {
+            marker.setLatLng(location);
+        } else {
+            // Custom Truck Icon
+            const truckIcon = L.divIcon({
+                html: '<div style="background-color: #3b82f6; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid white; box-shadow: 0 4px 6px rgba(0,0,0,0.3);"><i class="bi bi-truck text-white" style="font-size: 20px;"></i></div>',
+                className: 'custom-div-icon',
+                iconSize: [40, 40],
+                iconAnchor: [20, 20],
+                popupAnchor: [0, -20]
+            });
+
+            marker = L.marker(location, { icon: truckIcon }).addTo(map);
+        }
+
+        map.setView(location, 15);
+        marker.bindPopup(`
+            <div class="text-start">
+                <div class="fw-bold mb-1">Current Location</div>
+                <div class="small text-white-50">Updated: ${time}</div>
+            </div>
+        `).openPopup();
+
+        document.getElementById('status').innerHTML = `<div class="d-flex align-items-center gap-2"><i class="bi bi-broadcast text-success"></i><span>Live Updates Active</span></div><div class="small text-white-50 mt-1 ms-4">Last update: ${time}</div>`;
+        document.getElementById('status').className = 'alert alert-success border-success border-opacity-25 bg-success bg-opacity-10 text-white';
+    }
+
+    function checkForUpdates() {
+        fetch('/admin/api/location/{{ tracking.TrackingCode }}')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.latitude && data.longitude) {
+                    const newLocation = [data.latitude, data.longitude];
+                    const time = data.lastUpdated ? new Date(data.lastUpdated).toLocaleTimeString() : 'Just now';
+                    updateMap(newLocation, time);
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching location updates:', error);
+            });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        initMap();
+    });
+</script>
+{% endblock %}

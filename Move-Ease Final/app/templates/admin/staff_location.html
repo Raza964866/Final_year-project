@@ -1,0 +1,241 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Location Control - MoveEase{% endblock %}
+{% block header_title %}Live Location Portal{% endblock %}
+{% block header_subtitle %}Driver location sharing control panel{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Active Booking Info -->
+            <div class="glass-panel p-4 mb-4"
+                style="border-radius: 16px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(37, 99, 235, 0.05));">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center"
+                        style="width: 50px; height: 50px;">
+                        <i class="bi bi-truck fs-4"></i>
+                    </div>
+                    <div>
+                        <h5 class="text-white mb-0">Active Shipment</h5>
+                        <div class="text-primary font-monospace">{{ tracking.booking.ReferenceNumber }}</div>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <small class="text-secondary text-uppercase fw-bold">Customer</small>
+                        <div class="text-white">{{ tracking.booking.customer.Name }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-secondary text-uppercase fw-bold">Move Date</small>
+                        <div class="text-white">{{ tracking.booking.MoveDate.strftime('%b %d, %Y %I:%M %p') }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control Panel -->
+            <div class="glass-panel p-4" style="border-radius: 16px;">
+                <div
+                    class="d-flex justify-content-between align-items-center border-bottom border-secondary border-opacity-25 pb-3 mb-4">
+                    <h5 class="text-white mb-0">Sharing Controls</h5>
+                    <div class="d-flex align-items-center gap-2">
+                        <span id="statusIndicator" class="d-inline-block rounded-circle bg-danger"
+                            style="width: 10px; height: 10px;"></span>
+                        <span id="statusText" class="text-secondary small">Stopped</span>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6 d-flex flex-column gap-3">
+                        <button id="startBtn"
+                            class="btn btn-success btn-lg w-100 py-3 d-flex align-items-center justify-content-center gap-2"
+                            onclick="startSharing()">
+                            <i class="bi bi-broadcast"></i> Start Sharing
+                        </button>
+                        <button id="stopBtn"
+                            class="btn btn-danger btn-lg w-100 py-3 d-flex align-items-center justify-content-center gap-2"
+                            onclick="stopSharing()" disabled>
+                            <i class="bi bi-stop-circle"></i> Stop Sharing
+                        </button>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 bg-dark bg-opacity-50 rounded h-100 border border-secondary border-opacity-25">
+                            <label class="text-secondary small text-uppercase fw-bold mb-2">Live Telemetry</label>
+                            <div id="locationInfo" class="text-secondary small font-monospace">
+                                Waiting for signal...
+                            </div>
+                            <div class="mt-2 pt-2 border-top border-secondary border-opacity-25 text-end">
+                                <small class="text-muted" id="lastUpdate">Last Update: --:--:--</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info bg-opacity-10 border-info text-info mt-4 mb-0">
+                    <div class="d-flex gap-2">
+                        <i class="bi bi-info-circle-fill flex-shrink-0 mt-1"></i>
+                        <div>
+                            <strong>Driver Instructions:</strong>
+                            <ul class="mb-0 mt-1 ps-3 small">
+                                <li>Tap "Start Sharing" when you begin the journey.</li>
+                                <li>Keep this secure page open on your mobile browser.</li>
+                                <li>Tap "Stop Sharing" only after delivery is confirmed.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let watchId = null;
+    let isSharing = false;
+    const trackingCode = '{{ tracking.TrackingCode }}';
+
+    function startSharing() {
+        if (!navigator.geolocation) {
+            alert('Geolocation is not supported by this browser.');
+            return;
+        }
+
+        const options = {
+            enableHighAccuracy: true,
+            timeout: 30000,
+            maximumAge: 60000
+        };
+
+        watchId = navigator.geolocation.watchPosition(
+            updateLocation,
+            handleError,
+            options
+        );
+
+        isSharing = true;
+        updateUI();
+    }
+
+    function stopSharing() {
+        if (watchId !== null) {
+            navigator.geolocation.clearWatch(watchId);
+            watchId = null;
+        }
+        isSharing = false;
+        updateUI();
+    }
+
+    function updateLocation(position) {
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+        const accuracy = position.coords.accuracy;
+
+        // Visual Feedback
+        document.getElementById('locationInfo').innerHTML = `
+            <div class="text-success"><i class="bi bi-geo-fill me-2"></i>Signal Acquired</div>
+            <div>LAT: ${latitude.toFixed(6)}</div>
+            <div>LNG: ${longitude.toFixed(6)}</div>
+            <div>ACC: ±${accuracy.toFixed(0)}m</div>
+        `;
+        document.getElementById('lastUpdate').innerText = `Last Update: ${new Date().toLocaleTimeString()}`;
+
+        // Send to Server with retry logic
+        const sendLocation = async (latitude, longitude, accuracy, retries = 3) => {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch('/admin/update_location/{{ tracking.TrackingCode }}', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            latitude: latitude,
+                            longitude: longitude,
+                            accuracy: accuracy
+                        })
+                    });
+                    if (response.ok) {
+                        break;
+                    }
+                } catch (err) {
+                    if (i === retries - 1) {
+                        console.error('Failed to send location after retries:', err);
+                    }
+                }
+            }
+        };
+        
+        sendLocation(latitude, longitude, accuracy);
+    }
+
+    function handleError(error) {
+        let msg = 'Unknown Error';
+        switch (error.code) {
+            case error.PERMISSION_DENIED: 
+                msg = 'Location Permission Denied - Please enable location access'; 
+                break;
+            case error.POSITION_UNAVAILABLE: 
+                msg = 'GPS Signal Unavailable - Move to open area'; 
+                break;
+            case error.TIMEOUT: 
+                msg = 'GPS Timeout - Retrying...'; 
+                // Auto retry on timeout
+                setTimeout(() => {
+                    if (isSharing) startSharing();
+                }, 5000);
+                return;
+        }
+        document.getElementById('locationInfo').innerHTML = `<div class="text-warning"><i class="bi bi-exclamation-triangle me-2"></i>${msg}</div>`;
+    }
+
+    function updateUI() {
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const indicator = document.getElementById('statusIndicator');
+        const text = document.getElementById('statusText');
+
+        if (isSharing) {
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            startBtn.classList.add('opacity-50');
+            stopBtn.classList.remove('opacity-50');
+            indicator.classList.remove('bg-danger');
+            indicator.classList.add('bg-success', 'blink-animation');
+            text.textContent = 'Live Broadcasting';
+            text.classList.add('text-success');
+            text.classList.remove('text-secondary');
+        } else {
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            startBtn.classList.remove('opacity-50');
+            stopBtn.classList.add('opacity-50');
+            indicator.classList.remove('bg-success', 'blink-animation');
+            indicator.classList.add('bg-danger');
+            text.textContent = 'Stopped';
+            text.classList.remove('text-success');
+            text.classList.add('text-secondary');
+        }
+    }
+</script>
+
+<style>
+    @keyframes blink {
+        0% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.4;
+        }
+
+        100% {
+            opacity: 1;
+        }
+    }
+
+    .blink-animation {
+        animation: blink 1.5s infinite;
+    }
+</style>
+{% endblock %}

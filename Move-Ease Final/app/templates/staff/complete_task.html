@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Complete Task - MoveEase{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{{ url_for('staff.dashboard') }}">Home</a> <span>/</span>
+<a href="{{ url_for('staff.dashboard') }}">Dashboard</a> <span>/</span>
+Complete Task
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-8">
+        <div class="glass-panel p-4 p-md-5 rounded-4">
+            <div class="text-center mb-5">
+                <div class="bg-success bg-opacity-10 p-4 rounded-circle d-inline-block mb-3">
+                    <i class="bi bi-check-lg fs-1 text-success"></i>
+                </div>
+                <h2 class="mb-2">Complete Booking #{{ booking.ReferenceNumber }}</h2>
+                <p class="text-secondary">Confirm completion of this service. This action cannot be undone.</p>
+            </div>
+
+            <!-- Booking Details Summary -->
+            <div class="glass-panel p-4 rounded-4 mb-4 bg-black bg-opacity-20 border border-light border-opacity-10">
+                <div class="row g-3">
+                    <div class="col-md-6 border-end border-light border-opacity-10">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-person-circle text-primary me-2"></i>
+                            <span class="text-secondary small text-uppercase fw-bold">Customer</span>
+                        </div>
+                        <div class="fw-medium ps-4">{{ booking.customer.Name }}</div>
+                    </div>
+                    <div class="col-md-6 ps-md-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-calendar-event text-warning me-2"></i>
+                            <span class="text-secondary small text-uppercase fw-bold">Date</span>
+                        </div>
+                        <div class="fw-medium ps-4">{{ booking.MoveDate.strftime('%B %d, %Y') }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <form method="POST" class="auth-form" id="completionForm">
+                <!-- Using CSRF token if configured in app, else simple form -->
+
+                <div class="mb-4">
+                    <label class="form-label text-secondary small text-uppercase fw-bold mb-3">Completion Notes
+                        (Optional)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-light text-secondary">
+                            <i class="bi bi-pencil-square"></i>
+                        </span>
+                        <textarea name="notes"
+                            class="form-control bg-transparent border-light border-start-0 text-white" rows="4"
+                            placeholder="Any comments about the move..."></textarea>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning d-flex align-items-center mb-4" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill flex-shrink-0 me-2"></i>
+                    <div class="small">
+                        By clicking "Confirm Completion", you verify that all services have been rendered and the move
+                        is complete.
+                    </div>
+                </div>
+
+                <div class="d-grid gap-3 d-md-flex justify-content-md-end">
+                    <a href="{{ url_for('staff.dashboard') }}" class="btn btn-outline-light rounded-pill px-4">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-success btn-antigravity rounded-pill px-5">
+                        <i class="bi bi-check-circle-fill me-2"></i> Confirm Completion
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

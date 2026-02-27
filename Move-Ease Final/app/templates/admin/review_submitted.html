@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Review Submitted - MoveEase{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="glass-panel text-center p-5" style="border-radius: 20px;">
+                <div class="mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success bg-opacity-20 text-success p-4 mb-3"
+                        style="width: 100px; height: 100px;">
+                        <i class="bi bi-check-lg display-3"></i>
+                    </div>
+                    <h2 class="text-white mt-3">Thank You!</h2>
+                    <p class="text-secondary text-uppercase letter-spacing-1 small fw-bold">Review Submitted
+                        Successfully</p>
+                </div>
+
+                <div
+                    class="bg-dark bg-opacity-50 border border-secondary border-opacity-25 rounded p-4 text-start mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary">Booking Ref</span>
+                        <span class="text-white">{{ booking.ReferenceNumber }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary">Your Rating</span>
+                        <div class="text-warning">
+                            {% for i in range(review.Rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+                            {% for i in range(5 - review.Rating) %}<i class="bi bi-star"></i>{% endfor %}
+                        </div>
+                    </div>
+                    <hr class="border-secondary border-opacity-25 my-3">
+                    <p class="text-white fst-italic mb-0">"{{ review.Comment }}"</p>
+                </div>
+
+                <a href="{{ url_for('index') }}" class="btn btn-outline-light px-5">Back to Home</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

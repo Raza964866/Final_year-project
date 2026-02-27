@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pending Tasks - MoveEase</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #020617 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .navbar {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .hover-elevate {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hover-elevate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{{ url_for('staff.dashboard') }}">
+                <i class="bi bi-truck me-2"></i>MoveEase Staff
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{{ url_for('staff.dashboard') }}">Dashboard</a>
+                <a class="nav-link active" href="{{ url_for('staff.pending_task') }}">Pending Tasks</a>
+                <a class="nav-link" href="{{ url_for('staff.staff_review') }}">My Reviews</a>
+                <a class="nav-link" href="{{ url_for('auth.staff_login') }}">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="mb-1">Pending Assignments</h2>
+                <p class="text-secondary">Tasks that are waiting for your acceptance or start.</p>
+            </div>
+        </div>
+
+        <!-- Stats for Pending -->
+        <div class="row g-4 mb-5">
+            <div class="col-12 col-md-4">
+                <div class="glass-panel p-4 rounded-4 d-flex align-items-center">
+                    <div class="bg-warning bg-opacity-10 p-3 rounded-circle me-3">
+                        <i class="bi bi-clock-history fs-2 text-warning"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 fw-bold text-white">{{ bookings|selectattr('Status', 'equalto', 'Pending')|list|length }}</h3>
+                        <div class="text-secondary">Total Pending</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="glass-panel p-4 rounded-4 d-flex align-items-center">
+                    <div class="bg-danger bg-opacity-10 p-3 rounded-circle me-3">
+                        <i class="bi bi-exclamation-circle fs-2 text-danger"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 fw-bold text-white">0</h3>
+                        <div class="text-secondary">Overdue</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if bookings %}
+        <div class="row g-4">
+            {% for booking in bookings if booking.Status == 'Pending' %}
+            <div class="col-12 col-lg-6">
+                <div class="glass-panel p-0 rounded-4 h-100 hover-elevate transition-all border-start border-4 border-warning">
+                    <div class="p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-4">
+                            <div>
+                                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 rounded-pill px-3 mb-2">
+                                    Pending Action
+                                </span>
+                                <h4 class="mb-1">Booking #{{ booking.ReferenceNumber }}</h4>
+                            </div>
+                            <div class="text-end">
+                                <div class="text-secondary small mb-1">Move Date</div>
+                                <div class="fw-bold text-white">{{ booking.MoveDate.strftime('%b %d') }}</div>
+                                <div class="small text-secondary">{{ booking.MoveDate.strftime('%H:%M') }}</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="bg-primary bg-opacity-10 p-2 rounded-circle me-3 text-primary">
+                                    <i class="bi bi-person fs-5"></i>
+                                </div>
+                                <div>
+                                    <div class="text-secondary small">Customer</div>
+                                    <div class="fw-medium">{{ booking.customer.Name }}</div>
+                                </div>
+                            </div>
+
+                            <div class="timeline-simple ps-2 border-start border-light border-opacity-10 ms-2">
+                                <div class="position-relative ps-4 mb-3">
+                                    <div class="position-absolute top-0 start-0 translate-middle-x bg-secondary rounded-circle" style="width: 10px; height: 10px; border: 2px solid rgba(255,255,255,0.2);"></div>
+                                    <div class="text-secondary small">From</div>
+                                    <div class="text-white text-truncate">{{ booking.PickupAddress }}</div>
+                                </div>
+                                <div class="position-relative ps-4">
+                                    <div class="position-absolute top-0 start-0 translate-middle-x bg-secondary rounded-circle" style="width: 10px; height: 10px; border: 2px solid rgba(255,255,255,0.2);"></div>
+                                    <div class="text-secondary small">To</div>
+                                    <div class="text-white text-truncate">{{ booking.DropoffAddress }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 border-top border-light border-opacity-10 bg-black bg-opacity-10 rounded-bottom-4 text-end">
+                        <button class="btn btn-warning rounded-pill px-4 text-dark fw-bold">
+                            <i class="bi bi-play-fill me-1"></i> Start Task
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="glass-panel p-5 rounded-4 text-center">
+            <div class="bg-success bg-opacity-10 p-4 rounded-circle d-inline-block mb-4">
+                <i class="bi bi-check-all fs-1 text-success"></i>
+            </div>
+            <h3>All Caught Up!</h3>
+            <p class="text-secondary">You have no pending tasks at the moment.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

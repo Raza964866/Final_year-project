@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin Portal - MoveEase{% endblock %}</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      /* Antigravity Palette (Dark Theme) */
+      --bg-dark: #0f172a;
+      --bg-darker: #020617;
+      --surface-glass: rgba(30, 41, 59, 0.4);
+      --surface-glass-hover: rgba(30, 41, 59, 0.6);
+      --border-light: rgba(255, 255, 255, 0.08);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-primary: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.5);
+
+      --sidebar-width: 260px;
+      --header-height: 70px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism Utilities */
+    .glass-panel {
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-light);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(12px);
+      border-right: 1px solid var(--border-light);
+      position: fixed;
+      height: 100vh;
+      z-index: 1000;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.3s ease;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 0.5rem 2rem;
+      color: white;
+      text-decoration: none;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 1rem;
+    }
+
+    .nav-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .nav-link {
+      color: var(--text-secondary);
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 500;
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: white;
+    }
+
+    .nav-link.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(37, 99, 235, 0.2));
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .nav-link i {
+      font-size: 1.1rem;
+    }
+
+    /* Main Content */
+    .main-wrapper {
+      margin-left: var(--sidebar-width);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-header {
+      height: var(--header-height);
+      /* background: rgba(15, 23, 42, 0.8); */
+      /* backdrop-filter: blur(10px); */
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      /* border-bottom: 1px solid var(--border-light); */
+      position: sticky;
+      top: 0;
+      z-index: 900;
+    }
+
+    .page-content {
+      padding: 2rem 2.5rem;
+      flex: 1;
+    }
+
+    /* Tables */
+    .table-dark {
+      background: transparent;
+      --bs-table-bg: transparent;
+      --bs-table-border-color: var(--border-light);
+      color: var(--text-secondary);
+    }
+
+    .table-dark th {
+      color: var(--text-primary);
+      font-weight: 600;
+      border-bottom-width: 1px;
+    }
+
+    .table-dark td {
+      vertical-align: middle;
+    }
+
+    .container-fluid {
+      max-width: 1600px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-dark);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+
+    /* Buttons */
+    .btn-antigravity {
+      background: linear-gradient(135deg, var(--accent-primary), #2563eb);
+      border: none;
+      color: white;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .btn-antigravity:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+      color: white;
+    }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+
+<body>
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <a href="{{ url_for('admin.dashboard') }}" class="sidebar-brand">
+      <img src="/static/images/moveease-logo.png" alt="Logo" height="32">
+      <span class="fs-5 fw-bold">MoveEase</span>
+      <span class="badge bg-danger rounded-pill ms-auto small" style="font-size: 0.6rem;">ADMIN</span>
+    </a>
+
+    <div class="nav flex-column">
+      <div class="nav-item">
+        <a href="{{ url_for('admin.dashboard') }}"
+          class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+          <i class="bi bi-grid-fill"></i>
+          <span>Dashboard</span>
+        </a>
+      </div>
+
+      <div class="small text-secondary text-uppercase fw-bold mt-3 mb-2 px-3"
+        style="font-size: 0.75rem; letter-spacing: 1px;">Management</div>
+
+      <div class="nav-item">
+        <a href="{{ url_for('admin.booking_list') }}"
+          class="nav-link {% if 'booking' in request.endpoint and 'list' in request.endpoint %}active{% endif %}">
+          <i class="bi bi-calendar-check"></i>
+          <span>Bookings</span>
+        </a>
+      </div>
+      <div class="nav-item">
+        <a href="{{ url_for('admin.customer_list') }}"
+          class="nav-link {% if 'customer' in request.endpoint and 'list' in request.endpoint %}active{% endif %}">
+          <i class="bi bi-people"></i>
+          <span>Customers</span>
+        </a>
+      </div>
+      <div class="nav-item">
+        <a href="{{ url_for('admin.truckowner_list') }}"
+          class="nav-link {% if 'truckowner' in request.endpoint %}active{% endif %}">
+          <i class="bi bi-truck"></i>
+          <span>Truck Owners</span>
+        </a>
+      </div>
+      <div class="nav-item">
+        <a href="{{ url_for('admin.staff_list') }}"
+          class="nav-link {% if 'staff' in request.endpoint %}active{% endif %}">
+          <i class="bi bi-person-badge"></i>
+          <span>Staff</span>
+        </a>
+      </div>
+      <div class="nav-item">
+        <a href="{{ url_for('admin.truck_list') }}"
+          class="nav-link {% if 'truck_list' in request.endpoint %}active{% endif %}">
+          <i class="bi bi-truck-front"></i>
+          <span>Fleet</span>
+        </a>
+      </div>
+      <div class="nav-item">
+        <a href="{{ url_for('admin.pricing_management') }}"
+          class="nav-link {% if 'pricing' in request.endpoint %}active{% endif %}">
+          <i class="bi bi-gear me-2"></i>
+          <span>Pricing</span>
+        </a>
+      </div>
+      <div class="nav-item">
+        <a href="{{ url_for('admin.rag_dashboard') }}"
+          class="nav-link {% if 'rag' in request.endpoint %}active{% endif %}">
+          <i class="bi bi-database-fill-gear"></i>
+          <span>Knowledge Base</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-auto pt-3 border-top border-secondary border-opacity-25">
+      <a href="{{ url_for('auth.admin_logout') }}" class="nav-link text-danger">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Logout</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Main Wrapper -->
+  <div class="main-wrapper">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div>
+        <h5 class="mb-0 text-white">{% block header_title %}Admin Portal{% endblock %}</h5>
+        <small class="text-secondary">{% block header_subtitle %}{% endblock %}</small>
+      </div>
+
+      <div class="d-flex align-items-center gap-3">
+        <div class="d-none d-md-block text-end">
+          <div class="text-white small fw-bold">Administrator</div>
+          <div class="text-secondary" style="font-size: 0.75rem;">System Admin</div>
+        </div>
+        <div
+          class="bg-primary bg-opacity-20 text-primary rounded-circle d-flex align-items-center justify-content-center"
+          style="width: 40px; height: 40px;">
+          <i class="bi bi-person-gear fs-5"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- Flash Messages -->
+    <div class="container-fluid px-5">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show mt-3 glass-panel text-white border-0"
+        role="alert">
+        {{ message }}
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+      {% endfor %}
+      {% endif %}
+      {% endwith %}
+    </div>
+
+    <!-- Page Content -->
+    <main class="page-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+
+</html>

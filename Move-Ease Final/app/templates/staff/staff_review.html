@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Reviews - MoveEase</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #020617 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .navbar {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .hover-elevate {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hover-elevate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{{ url_for('staff.dashboard') }}">
+                <i class="bi bi-truck me-2"></i>MoveEase Staff
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{{ url_for('staff.dashboard') }}">Dashboard</a>
+                <a class="nav-link" href="{{ url_for('staff.pending_task') }}">Pending Tasks</a>
+                <a class="nav-link active" href="{{ url_for('staff.staff_review') }}">My Reviews</a>
+                <a class="nav-link" href="{{ url_for('auth.staff_login') }}">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="mb-1">My Performance Reviews</h2>
+                <p class="text-secondary">Feedback from customers on your specific performance.</p>
+            </div>
+        </div>
+
+        {% if reviews %}
+        <div class="row g-4">
+            {% for review in reviews %}
+            <div class="col-12 col-lg-6">
+                <div class="glass-panel p-4 rounded-4 h-100 hover-elevate transition-all position-relative overflow-hidden">
+                    <div class="position-absolute top-0 end-0 p-4 opacity-10">
+                        <i class="bi bi-quote fs-1 text-white"></i>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white fw-bold fs-5" style="width: 48px; height: 48px;">
+                                {{ review.customer.Name[0] }}
+                            </div>
+                            <div>
+                                <h5 class="mb-0">{{ review.customer.Name }}</h5>
+                                <div class="small text-secondary">Booking #{{ review.booking.ReferenceNumber }}</div>
+                            </div>
+                        </div>
+                        <div class="badge bg-warning bg-opacity-10 border border-warning border-opacity-25 text-warning rounded-pill px-3 py-2 d-flex align-items-center gap-1">
+                            <span>{{ review.Rating }}</span> <i class="bi bi-star-fill small"></i>
+                        </div>
+                    </div>
+
+                    <div class="mb-4 position-relative">
+                        <i class="bi bi-quote text-secondary opacity-25 fs-1 position-absolute top-0 start-0 translate-middle"></i>
+                        <p class="text-light opacity-90 fst-italic ps-3 mb-0" style="font-size: 1.05rem;">
+                            "{{ review.Comment if review.Comment else 'No specific comment provided.' }}"
+                        </p>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center border-top border-light border-opacity-10 pt-3 mt-auto">
+                        <div class="text-secondary small">
+                            <i class="bi bi-calendar3 me-2"></i> {{ review.ReviewDate.strftime('%B %d, %Y') }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="glass-panel p-5 rounded-4 text-center">
+            <div class="bg-info bg-opacity-10 p-4 rounded-circle d-inline-block mb-4">
+                <i class="bi bi-star-half fs-1 text-info"></i>
+            </div>
+            <h3>No Reviews Yet</h3>
+            <p class="text-secondary">You haven't received any direct performance reviews yet.<br>Complete more jobs to build your reputation!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

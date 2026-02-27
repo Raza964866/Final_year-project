@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Booking Reviews - MoveEase{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{{ url_for('staff.dashboard') }}">Home</a> <span>/</span>
+<a href="{{ url_for('staff.dashboard') }}">Dashboard</a> <span>/</span>
+Reviews
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <!-- Booking Summary Card -->
+    <div class="col-12 col-xl-10 mb-5">
+        <div class="glass-panel p-4 rounded-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <a href="{{ url_for('staff.dashboard') }}" class="btn btn-outline-light rounded-circle p-2"
+                        style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-arrow-left"></i>
+                    </a>
+                    <div>
+                        <h4 class="mb-0">Booking #{{ booking.ReferenceNumber }}</h4>
+                        <span class="text-secondary small">Review Details</span>
+                    </div>
+                </div>
+                <span
+                    class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3 py-2">
+                    {{ booking.Status }}
+                </span>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6 border-end border-light border-opacity-10">
+                    <div class="mb-3">
+                        <label class="text-secondary small text-uppercase fw-semibold mb-1">Customer</label>
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-person-circle text-primary"></i>
+                            <span class="fw-medium">{{ booking.customer.Name }}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-secondary small text-uppercase fw-semibold mb-1">Date</label>
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-calendar-event text-warning"></i>
+                            <span>{{ booking.MoveDate.strftime('%b %d, %Y at %H:%M') }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 ps-md-4">
+                    <div class="mb-3">
+                        <label class="text-secondary small text-uppercase fw-semibold mb-1">From</label>
+                        <div class="text-truncate" title="{{ booking.PickupAddress }}">{{ booking.PickupAddress }}</div>
+                    </div>
+                    <div>
+                        <label class="text-secondary small text-uppercase fw-semibold mb-1">To</label>
+                        <div class="text-truncate" title="{{ booking.DropoffAddress }}">{{ booking.DropoffAddress }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="col-12 col-xl-10">
+        <h3 class="mb-4">Feedback Received</h3>
+
+        {% if reviews %}
+        <div class="row g-4">
+            {% for review in reviews %}
+            <div class="col-md-6">
+                <div class="glass-panel p-4 rounded-4 h-100 position-relative">
+                    {% if review.ReviewType == 'Service' %}
+                    <div class="position-absolute top-0 end-0 p-3">
+                        <i class="bi bi-award fs-2 text-info opacity-50"></i>
+                    </div>
+                    {% elif review.ReviewType == 'Truck' %}
+                    <div class="position-absolute top-0 end-0 p-3">
+                        <i class="bi bi-truck fs-2 text-success opacity-50"></i>
+                    </div>
+                    {% else %}
+                    <div class="position-absolute top-0 end-0 p-3">
+                        <i class="bi bi-person-badge fs-2 text-warning opacity-50"></i>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span
+                            class="badge rounded-pill px-3 py-2
+                        {% if review.ReviewType == 'Service' %}bg-info bg-opacity-10 text-info border border-info border-opacity-25
+                        {% elif review.ReviewType == 'Truck' %}bg-success bg-opacity-10 text-success border border-success border-opacity-25
+                        {% else %}bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25{% endif %}">
+                            {{ review.ReviewType }} Review
+                        </span>
+                        <div class="text-warning">
+                            {% for i in range(review.Rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+                            {% for i in range(5 - review.Rating) %}<i class="bi bi-star"></i>{% endfor %}
+                            <span class="text-secondary small ms-1">({{ review.Rating }}/5)</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        {% if review.Comment %}
+                        <div class="fst-italic text-light opacity-75">"{{ review.Comment }}"</div>
+                        {% else %}
+                        <div class="text-secondary fst-italic">No written comment provided.</div>
+                        {% endif %}
+                    </div>
+
+                    {% if review.ReviewType == 'Staff' and review.staff %}
+                    <div class="d-flex align-items-center p-3 rounded-3 bg-black bg-opacity-20 mb-3">
+                        <div class="me-3 bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center"
+                            style="width:32px;height:32px;font-weight:bold;">
+                            {{ review.staff.Name[0] }}
+                        </div>
+                        <div>
+                            <div class="small text-secondary">Target Staff</div>
+                            <div class="fw-medium">{{ review.staff.Name }}</div>
+                        </div>
+                    </div>
+                    {% elif review.ReviewType == 'Truck' and review.truck %}
+                    <div class="d-flex align-items-center p-3 rounded-3 bg-black bg-opacity-20 mb-3">
+                        <div class="me-3 bg-success text-white rounded-circle d-flex align-items-center justify-content-center"
+                            style="width:32px;height:32px;">
+                            <i class="bi bi-truck"></i>
+                        </div>
+                        <div>
+                            <div class="small text-secondary">Vehicle</div>
+                            <div class="fw-medium">{{ review.truck.TruckNumber }} <span class="text-muted small">({{
+                                    review.truck.TruckType }})</span></div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="pt-3 border-top border-light border-opacity-10 text-end">
+                        <small class="text-secondary">Reviewed on {{ review.ReviewDate.strftime('%b %d, %Y') }}</small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="glass-panel p-5 rounded-4 text-center">
+            <div class="bg-secondary bg-opacity-10 p-4 rounded-circle d-inline-block mb-4">
+                <i class="bi bi-chat-square-text fs-1 text-secondary"></i>
+            </div>
+            <h3>No Reviews Yet</h3>
+            <p class="text-secondary">The customer hasn't left any feedback for this booking yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

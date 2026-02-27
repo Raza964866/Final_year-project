@@ -1,0 +1,88 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Pending Staff - MoveEase{% endblock %}
+{% block header_title %}Staff Approvals{% endblock %}
+{% block header_subtitle %}Review and approve new staff registrations{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="glass-panel p-4" style="border-radius: 16px;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="text-white mb-0">Pending Approvals</h5>
+            <a href="{{ url_for('admin.staff_list') }}" class="btn btn-outline-light">
+                <i class="bi bi-arrow-left me-2"></i>Back to Active List
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Applicant</th>
+                        <th>Contact</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in staff %}
+                    <tr>
+                        <td class="ps-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-warning bg-opacity-20 text-warning rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                                    style="width: 40px; height: 40px;">
+                                    {{ s.Name[:1].upper() }}
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-white">{{ s.Name }}</div>
+                                    <small class="text-secondary">ID: {{ s.StaffID }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="text-white mb-1"><i class="bi bi-envelope me-2 text-secondary"></i>{{
+                                    s.Email }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span
+                                class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25 px-3 rounded-pill">{{
+                                s.Status }}</span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <form method="POST" action="{{ url_for('admin.approve_staff', staff_id=s.StaffID) }}"
+                                    onsubmit="return confirm('Approve this staff member?')">
+                                    <button type="submit" class="btn btn-sm btn-success bg-gradient px-3">
+                                        <i class="bi bi-check-lg me-2"></i>Approve
+                                    </button>
+                                </form>
+                                <a href="{{ url_for('admin.staff_detail', id=s.StaffID) }}"
+                                    class="btn btn-sm btn-outline-light">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('admin.delete_staff', staff_id=s.StaffID) }}"
+                                    onsubmit="return confirm('Delete this request?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center py-5">
+                            <i class="bi bi-check2-circle fs-1 text-secondary opacity-50"></i>
+                            <h5 class="text-white mt-3">No pending approvals</h5>
+                            <p class="text-secondary">All caught up!</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

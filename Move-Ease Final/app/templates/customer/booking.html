@@ -1,0 +1,619 @@
+{% extends "base.html" %}
+
+{% block title %}Book Your Move - MoveEase{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    /* Two Column Layout */
+    .booking-wrapper {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 2rem;
+        align-items: start;
+    }
+
+    @media (max-width: 991px) {
+        .booking-wrapper {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .info-sidebar {
+        position: sticky;
+        top: 100px;
+    }
+
+    .info-panel {
+        background: var(--surface-glass);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border-light);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .info-panel h6 {
+        color: var(--accent-primary);
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .info-item {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        margin-bottom: 0.5rem;
+        line-height: 1.4;
+    }
+
+    .check-availability-btn {
+        background: linear-gradient(135deg, #10b981, #059669);
+        border: none;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        width: 100%;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    .check-availability-btn:hover {
+        background: linear-gradient(135deg, #059669, #047857);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        color: white;
+    }
+
+    /* Form Styles */
+    .form-glass {
+        background: var(--surface-glass);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border-light);
+        border-radius: 16px;
+        padding: 2rem;
+    }
+
+    .form-group label {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+        display: block;
+        font-weight: 500;
+    }
+
+    .form-control,
+    .form-select {
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid var(--border-light);
+        color: white;
+        padding: 0.75rem 1rem;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        background: rgba(15, 23, 42, 0.8);
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        color: white;
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Input Icons */
+    .input-group-text {
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid var(--border-light);
+        border-right: none;
+        color: var(--text-secondary);
+    }
+
+    /* Map Styles */
+    .map-sticky-container {
+        position: sticky;
+        top: 100px;
+        height: calc(100vh - 140px);
+        min-height: 500px;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid var(--border-light);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    #mapContainer {
+        width: 100%;
+        height: 100%;
+        border-radius: 16px;
+    }
+
+    .map-search-overlay {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        right: 20px;
+        z-index: 1000;
+    }
+
+    /* Search Results */
+    .search-results {
+        background: rgba(30, 41, 59, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        margin-top: 10px;
+        max-height: 300px;
+        overflow-y: auto;
+        color: white;
+        display: none;
+    }
+
+    .search-result-item {
+        padding: 10px 15px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .search-result-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Leaflet Overrides */
+    .leaflet-control-zoom {
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    .leaflet-control-zoom a {
+        background: rgba(30, 41, 59, 0.9) !important;
+        color: white !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+</style>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{{ url_for('index') }}">Home</a> <span>/</span> <a href="{{ url_for('customer.dashboard') }}">Dashboard</a>
+<span>/</span> New Booking
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <h2 class="mb-1">Book Your Move</h2>
+        <p class="text-secondary">Fill in the details below to schedule your service</p>
+    </div>
+</div>
+
+<form id="bookingForm" method="POST" class="booking-wrapper">
+    <!-- Left Column: Form -->
+    <div class="form-container">
+        <!-- Step 1: Schedule & Logistics -->
+        <div class="form-glass mb-4">
+            <h5 class="mb-4 text-primary"><i class="bi bi-calendar-event me-2"></i>Schedule & Logistics</h5>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Date <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="serviceDate" name="serviceDate" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Time <span class="text-danger">*</span></label>
+                        <select class="form-select" id="serviceTime" name="serviceTime" required>
+                            <option value="">Select time</option>
+                            <option value="08:00">8:00 AM</option>
+                            <option value="09:00">9:00 AM</option>
+                            <option value="10:00">10:00 AM</option>
+                            <option value="11:00">11:00 AM</option>
+                            <option value="12:00">12:00 PM</option>
+                            <option value="13:00">1:00 PM</option>
+                            <option value="14:00">2:00 PM</option>
+                            <option value="15:00">3:00 PM</option>
+                            <option value="16:00">4:00 PM</option>
+                            <option value="17:00">5:00 PM</option>
+                            <option value="18:00">6:00 PM</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group mt-4">
+                <label>Number of Trucks <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" id="numberOfTrucks" name="numberOfTrucks" min="1" max="10"
+                    value="1" required onchange="updateTruckTypes()">
+            </div>
+
+            <div id="truckTypesContainer" class="mt-4">
+                <div class="form-group truck-type-group" data-truck="1">
+                    <label>Truck 1 Type <span class="text-danger">*</span></label>
+                    <div class="truck-select-wrapper">
+                        <select class="form-select truck-type-select" name="truckType_1" required>
+                            <option value="">Select truck type</option>
+                            <option value="Mazda">🚛 Mazda (Small Move, 1-2 Rooms)</option>
+                            <option value="6-Wheeler">🚚 6-Wheeler (Medium Move, 2-3 Rooms)</option>
+                            <option value="10-Wheeler">🚛 10-Wheeler (Large Move/Heavy)</option>
+                            <option value="22-Wheeler">🚛 22-Wheeler (Commercial/Huge)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+
+            
+            <button type="button" class="btn btn-primary w-100 mt-3" onclick="showLocationStep()">Next: Select Locations</button>
+        </div>
+
+        <!-- Step 2: Locations (Initially Hidden) -->
+        <div class="form-glass mb-4" id="locationStep" style="display: none;">
+            <h5 class="mb-4 text-primary"><i class="bi bi-geo-alt me-2"></i>Locations</h5>
+
+            <div class="form-group mb-4">
+                <label>Pickup Address <span class="text-danger">*</span></label>
+                <div class="input-group">
+                    <span class="input-group-text border-end-0 bg-transparent text-primary"><i
+                            class="bi bi-record-circle"></i></span>
+                    <input type="text" class="form-control border-start-0 ps-0"
+                        placeholder="Click here to select pickup location" id="pickupAddress" name="pickupAddress"
+                        readonly required style="cursor: pointer;" onclick="selectPickupLocation()">
+                </div>
+                <input type="hidden" id="pickupCoords" name="pickupCoords">
+                <div class="form-text text-secondary small mt-1">Click the field above to open map and select location</div>
+            </div>
+
+            <div class="form-group">
+                <label>Destination Address <span class="text-danger">*</span></label>
+                <div class="input-group">
+                    <span class="input-group-text border-end-0 bg-transparent text-danger"><i
+                            class="bi bi-geo-alt-fill"></i></span>
+                    <input type="text" class="form-control border-start-0 ps-0"
+                        placeholder="Click here to select destination" id="destinationAddress" name="destinationAddress"
+                        readonly required style="cursor: pointer;" onclick="selectDestinationLocation()">
+                </div>
+                <input type="hidden" id="dropoffCoords" name="dropoffCoords">
+                <div class="form-text text-secondary small mt-1">Click the field above to open map and select location</div>
+            </div>
+        </div>
+
+        <div class="form-glass" id="submitStep" style="display: none;">
+            <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" id="termsCheckbox" required>
+                <label class="form-check-label text-secondary" for="termsCheckbox">
+                    I agree to the <a href="{{ url_for('customer.terms_conditions') }}" target="_blank"
+                        class="text-primary text-decoration-none">Terms & Conditions</a>
+                </label>
+            </div>
+            <button type="submit" class="btn btn-antigravity w-100 py-3">Create Booking Request</button>
+            <p class="text-center text-secondary small mt-3 mb-0">You can review details before payment</p>
+        </div>
+    </div>
+
+    <!-- Right Sidebar: Info Panels -->
+    <div class="info-sidebar">
+        <!-- Truck Information -->
+        <div class="info-panel">
+            <h6><i class="bi bi-truck me-2"></i>Truck Information</h6>
+            <div class="info-item text-warning mb-2"><i class="bi bi-info-circle me-1"></i>All trucks include loaders for loading & unloading</div>
+            <div class="info-item">🚛 Mazda (Small, 1-2 Rooms) - 2 Loaders Included</div>
+            <div class="info-item">🚚 6-Wheeler (Medium, 2-3 Rooms) - 2 Loaders Included</div>
+            <div class="info-item">🚛 10-Wheeler (Large/Heavy) - 2 Loaders Included</div>
+            <div class="info-item">🚛 22-Wheeler (Commercial/Huge) - 3 Loaders Included</div>
+        </div>
+
+        <!-- Pricing Information -->
+        <div class="info-panel">
+            <h6>Pricing Information</h6>
+            <div class="info-item">Mazda: PKR {{ "{:,.0f}".format(truck_rates.get('Mazda', {}).get('base', 2000)) }} + PKR {{ "{:,.0f}".format(truck_rates.get('Mazda', {}).get('distance', 100)) }}/km</div>
+            <div class="info-item">6-Wheeler: PKR {{ "{:,.0f}".format(truck_rates.get('6-Wheeler', {}).get('base', 3500)) }} + PKR {{ "{:,.0f}".format(truck_rates.get('6-Wheeler', {}).get('distance', 100)) }}/km</div>
+            <div class="info-item">10-Wheeler: PKR {{ "{:,.0f}".format(truck_rates.get('10-Wheeler', {}).get('base', 5000)) }} + PKR {{ "{:,.0f}".format(truck_rates.get('10-Wheeler', {}).get('distance', 100)) }}/km</div>
+            <div class="info-item">22-Wheeler: PKR {{ "{:,.0f}".format(truck_rates.get('22-Wheeler', {}).get('base', 8000)) }} + PKR {{ "{:,.0f}".format(truck_rates.get('22-Wheeler', {}).get('distance', 100)) }}/km</div>
+        </div>
+
+        <!-- Check Availability Button -->
+        <a href="{{ url_for('customer.check_availability') }}" class="check-availability-btn">
+            <i class="bi bi-calendar-check me-2"></i>Check Availability
+        </a>
+    </div>
+
+</form>
+
+<!-- Loading Overlay -->
+<div id="loadingSpinner"
+    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.9); z-index:9999; display: flex; align-items: center; justify-content: center; flex-direction: column;"
+    class="d-none">
+    <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;"></div>
+    <h5 class="text-white">Processing Booking...</h5>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let map, pickupMarker, dropoffMarker;
+    let selectingPickup = true;
+    let currentStep = 1;
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // Date restriction
+        const minDate = new Date();
+        minDate.setDate(minDate.getDate() + 3);
+        document.getElementById('serviceDate').min = minDate.toISOString().split('T')[0];
+    });
+
+    function showLocationStep() {
+        // Validate first step
+        const date = document.getElementById('serviceDate').value;
+        const time = document.getElementById('serviceTime').value;
+        const trucks = document.getElementById('numberOfTrucks').value;
+        const truckType = document.querySelector('[name="truckType_1"]').value;
+        
+        if (!date || !time || !trucks || !truckType) {
+            alert('Please fill all required fields before proceeding.');
+            return;
+        }
+        
+        document.getElementById('locationStep').style.display = 'block';
+        document.getElementById('submitStep').style.display = 'block';
+        currentStep = 2;
+    }
+
+    function selectPickupLocation() {
+        selectingPickup = true;
+        openMapModal('Select Pickup Location');
+    }
+
+    function selectDestinationLocation() {
+        selectingPickup = false;
+        openMapModal('Select Destination Location');
+    }
+
+    function openMapModal(title) {
+        // Create modal HTML
+        const modalHTML = `
+            <div class="modal fade" id="mapModal" tabindex="-1">
+                <div class="modal-dialog modal-xl">
+                    <div class="modal-content bg-dark">
+                        <div class="modal-header border-secondary">
+                            <h5 class="modal-title text-white">${title}</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body p-0">
+                            <div style="height: 500px; position: relative;">
+                                <div class="map-search-overlay d-flex gap-2 p-3">
+                                    <input type="text" class="form-control" id="modalLocationSearch"
+                                        placeholder="Search location (e.g. DHA Phase 5)">
+                                    <button type="button" class="btn btn-primary" onclick="searchLocationModal()"><i
+                                            class="bi bi-search"></i></button>
+                                </div>
+                                <div class="search-results" id="modalSearchResults" style="position: absolute; top: 70px; left: 20px; right: 20px; z-index: 1000;"></div>
+                                <div id="modalMapContainer" style="height: 100%; width: 100%;"></div>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-secondary">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-primary" onclick="confirmLocation()" id="confirmBtn" disabled>Confirm Location</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Remove existing modal if any
+        const existingModal = document.getElementById('mapModal');
+        if (existingModal) existingModal.remove();
+        
+        // Add modal to body
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+        
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('mapModal'));
+        modal.show();
+        
+        // Initialize modal map
+        setTimeout(() => {
+            initModalMap();
+        }, 300);
+    }
+
+    let modalMap, modalMarker, selectedLocation;
+
+    function initModalMap() {
+        if (modalMap) {
+            modalMap.remove();
+        }
+        
+        modalMap = L.map('modalMapContainer').setView([31.5204, 74.3587], 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(modalMap);
+
+        modalMap.on('click', function (e) {
+            const lat = e.latlng.lat;
+            const lng = e.latlng.lng;
+            handleModalMapClick(lat, lng);
+        });
+
+        document.getElementById('modalLocationSearch').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                searchLocationModal();
+            }
+        });
+    }
+
+    function handleModalMapClick(lat, lng) {
+        if (modalMarker) modalMap.removeLayer(modalMarker);
+        modalMarker = L.marker([lat, lng]).addTo(modalMap);
+        
+        selectedLocation = { lat, lng };
+        document.getElementById('confirmBtn').disabled = false;
+        
+        // Get address
+        fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`)
+            .then(response => response.json())
+            .then(data => {
+                selectedLocation.address = data.display_name;
+                modalMarker.bindPopup(`<b>Selected Location</b><br>${data.display_name}`).openPopup();
+            })
+            .catch(() => {
+                selectedLocation.address = `${lat}, ${lng}`;
+                modalMarker.bindPopup(`<b>Selected Location</b><br>${lat}, ${lng}`).openPopup();
+            });
+    }
+
+    function searchLocationModal() {
+        const query = document.getElementById('modalLocationSearch').value.trim();
+        if (!query) return;
+
+        const searchResults = document.getElementById('modalSearchResults');
+        searchResults.innerHTML = '<div class="search-result-item bg-dark text-white p-2">Searching...</div>';
+        searchResults.style.display = 'block';
+
+        fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=5&countrycodes=pk`)
+            .then(response => response.json())
+            .then(data => {
+                searchResults.innerHTML = '';
+                if (data.length === 0) {
+                    searchResults.innerHTML = '<div class="search-result-item bg-dark text-white p-2">No results found</div>';
+                    return;
+                }
+                data.forEach(result => {
+                    const item = document.createElement('div');
+                    item.className = 'search-result-item bg-dark text-white p-2 border-bottom border-secondary';
+                    item.style.cursor = 'pointer';
+                    item.textContent = result.display_name;
+                    item.onclick = () => {
+                        const lat = parseFloat(result.lat);
+                        const lng = parseFloat(result.lon);
+                        modalMap.setView([lat, lng], 15);
+                        handleModalMapClick(lat, lng);
+                        searchResults.style.display = 'none';
+                        document.getElementById('modalLocationSearch').value = '';
+                    };
+                    searchResults.appendChild(item);
+                });
+            })
+            .catch(() => {
+                searchResults.innerHTML = '<div class="search-result-item bg-dark text-white p-2">Search failed.</div>';
+            });
+    }
+
+    function confirmLocation() {
+        if (!selectedLocation) return;
+        
+        if (selectingPickup) {
+            document.getElementById('pickupAddress').value = selectedLocation.address;
+            document.getElementById('pickupCoords').value = JSON.stringify([selectedLocation.lat, selectedLocation.lng]);
+        } else {
+            document.getElementById('destinationAddress').value = selectedLocation.address;
+            document.getElementById('dropoffCoords').value = JSON.stringify([selectedLocation.lat, selectedLocation.lng]);
+        }
+        
+        // Close modal
+        bootstrap.Modal.getInstance(document.getElementById('mapModal')).hide();
+        selectedLocation = null;
+    }
+
+    function searchLocation() {
+        const query = document.getElementById('locationSearch').value.trim();
+        if (!query) return;
+
+        const searchResults = document.getElementById('searchResults');
+        searchResults.innerHTML = '<div class="search-result-item">Searching...</div>';
+        searchResults.style.display = 'block';
+
+        fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=5&countrycodes=pk`)
+            .then(response => response.json())
+            .then(data => {
+                searchResults.innerHTML = '';
+                if (data.length === 0) {
+                    searchResults.innerHTML = '<div class="search-result-item">No results found</div>';
+                    return;
+                }
+                data.forEach(result => {
+                    const item = document.createElement('div');
+                    item.className = 'search-result-item';
+                    item.textContent = result.display_name;
+                    item.onclick = () => selectSearchResult(result);
+                    searchResults.appendChild(item);
+                });
+            })
+            .catch(() => {
+                searchResults.innerHTML = '<div class="search-result-item">Search failed.</div>';
+            });
+    }
+
+    function selectSearchResult(result) {
+        const lat = parseFloat(result.lat);
+        const lng = parseFloat(result.lon);
+        map.setView([lat, lng], 15);
+        handleMapClick(lat, lng);
+        document.getElementById('searchResults').style.display = 'none';
+        document.getElementById('locationSearch').value = '';
+    }
+
+    function reverseGeocode(lat, lng, fieldId) {
+        document.getElementById(fieldId).value = "Loading address...";
+        fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById(fieldId).value = data.display_name;
+            })
+            .catch(() => {
+                document.getElementById(fieldId).value = `${lat}, ${lng}`;
+            });
+    }
+
+    function updateTruckTypes() {
+        const count = parseInt(document.getElementById('numberOfTrucks').value) || 1;
+        const container = document.getElementById('truckTypesContainer');
+
+        container.innerHTML = '';
+        for (let i = 1; i <= count; i++) {
+            const html = `
+                <div class="form-group truck-type-group mb-3" data-truck="${i}">
+                    <label>Truck ${i} Type <span class="text-danger">*</span></label>
+                    <select class="form-select truck-type-select" name="truckType_${i}" required>
+                        <option value="">Select truck type</option>
+                        <option value="Mazda">🚛 Mazda (Small Move, 1-2 Rooms)</option>
+                        <option value="6-Wheeler">🚚 6-Wheeler (Medium Move, 2-3 Rooms)</option>
+                        <option value="10-Wheeler">🚛 10-Wheeler (Large Move/Heavy)</option>
+                        <option value="22-Wheeler">🚛 22-Wheeler (Commercial/Huge)</option>
+                    </select>
+                </div>
+             `;
+            container.insertAdjacentHTML('beforeend', html);
+        }
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', function (e) {
+        const pickup = document.getElementById('pickupAddress').value;
+        const dropoff = document.getElementById('destinationAddress').value;
+        const checkbox = document.getElementById('termsCheckbox');
+
+        if (!pickup || pickup.includes('Click here') || !dropoff || dropoff.includes('Click here')) {
+            alert('Please select both pickup and destination locations.');
+            e.preventDefault();
+            return;
+        }
+
+        if (!checkbox.checked) {
+            alert('You must agree to the Terms & Conditions.');
+            e.preventDefault();
+            return;
+        }
+
+        document.getElementById('loadingSpinner').classList.remove('d-none');
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,226 @@
+{% extends 'customer/base.html' %}
+{% block title %}About Us - MoveEase{% endblock %}
+
+{% block head %}
+<style>
+  /* Hero Section */
+  .about-hero {
+    height: 60vh;
+    background: linear-gradient(rgba(15, 23, 42, 0.8), rgba(2, 6, 23, 0.9)),
+      url('/static/images/Aboutus1.png') center/cover no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    margin-top: var(--nav-height);
+    /* Add margin to prevent overlap */
+  }
+
+  .about-hero-content {
+    max-width: 800px;
+    z-index: 2;
+    padding: 0 20px;
+  }
+
+  /* Content Sections */
+  .content-section {
+    padding: 100px 0;
+    background: var(--bg-dark);
+    position: relative;
+  }
+
+  .image-card {
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  }
+
+  .image-card img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: transform 0.5s ease;
+  }
+
+  .image-card:hover img {
+    transform: scale(1.05);
+  }
+
+  /* Stats Grid */
+  .stats-section {
+    background: var(--bg-darker);
+    padding: 80px 0;
+    border-top: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .stat-card {
+    text-align: center;
+    padding: 30px;
+    background: var(--surface-glass);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    transition: all 0.3s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-5px);
+    background: var(--surface-glass-hover);
+  }
+
+  .stat-number {
+    font-size: 3rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #60a5fa, #3b82f6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+  }
+
+  /* Team Section */
+  .team-section {
+    padding: 100px 0;
+    background: var(--bg-dark);
+  }
+
+  /* Values Cards */
+  .value-card {
+    background: var(--surface-glass);
+    padding: 40px;
+    border-radius: 20px;
+    border: 1px solid var(--border-light);
+    height: 100%;
+    transition: all 0.3s ease;
+  }
+
+  .value-card:hover {
+    background: var(--surface-glass-hover);
+    transform: translateY(-5px);
+  }
+
+  .value-icon {
+    font-size: 2.5rem;
+    color: var(--accent-primary);
+    margin-bottom: 20px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="about-hero">
+  <div class="about-hero-content">
+    <h1 class="display-3 fw-bold mb-4">Moving Lives Forward</h1>
+    <p class="lead text-light opacity-75">More than just a moving company. We are your partners in new beginnings.</p>
+  </div>
+</section>
+
+<!-- Our Story Section -->
+<section class="content-section">
+  <div class="container">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-6">
+        <h6 class="text-uppercase text-primary fw-bold letter-spacing-2">Who We Are</h6>
+        <h2 class="display-5 fw-bold mb-4">Redefining the Moving Experience</h2>
+        <p class="text-secondary mb-4 lead">MoveEase was founded with a simple mission: to eliminate the stress from
+          moving. We believe that relocation should be an exciting milestone, not a burden.</p>
+        <div class="d-flex flex-column gap-3">
+          <div class="d-flex align-items-start gap-3">
+            <div class="mt-1"><i class="bi bi-check-circle-fill text-primary"></i></div>
+            <div>
+              <h5 class="mb-1 text-white">Expert Handling</h5>
+              <p class="text-secondary small mb-0">Our team is trained to handle your most precious items with care.</p>
+            </div>
+          </div>
+          <div class="d-flex align-items-start gap-3">
+            <div class="mt-1"><i class="bi bi-check-circle-fill text-primary"></i></div>
+            <div>
+              <h5 class="mb-1 text-white">Transparent Process</h5>
+              <p class="text-secondary small mb-0">Real-time tracking and clear pricing from start to finish.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5 offset-lg-1">
+        <div class="image-card">
+          <img src="/static/images/Aboutus3.png" alt="MoveEase Team">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="stat-number">100%</div>
+          <h5 class="text-white">Professional Service</h5>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="stat-number">Safe</div>
+          <h5 class="text-white">Secure Transport</h5>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="stat-number">Fast</div>
+          <h5 class="text-white">Quick Delivery</h5>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Values Section -->
+<section class="content-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h6 class="text-uppercase text-primary fw-bold letter-spacing-2">Our Values</h6>
+      <h2 class="display-5 fw-bold">Why We Are Different</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="value-card">
+          <i class="bi bi-heart-fill value-icon"></i>
+          <h4>Customer First</h4>
+          <p class="text-secondary mb-0">We prioritize your peace of mind above all else. Every decision we make is to
+            better your experience.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="value-card">
+          <i class="bi bi-shield-check value-icon"></i>
+          <h4>Integrity</h4>
+          <p class="text-secondary mb-0">Honest pricing, no hidden fees, and full accountability for your belongings.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="value-card">
+          <i class="bi bi-lightning-charge-fill value-icon"></i>
+          <h4>Efficiency</h4>
+          <p class="text-secondary mb-0">Leveraging technology for smarter routing and faster service without
+            compromising safety.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5 bg-darker text-center border-top border-light-subtle">
+  <div class="container py-4">
+    <h2 class="mb-4 display-6">Ready to Experience the Difference?</h2>
+    <a href="{{ url_for('customer.contact') }}" class="btn btn-antigravity btn-lg px-5">Get in Touch</a>
+  </div>
+</section>
+
+{% endblock %}

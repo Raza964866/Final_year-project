@@ -1,0 +1,373 @@
+<!-- AI Agent Widget -->
+<div id="ai-agent-widget" style="position: fixed; bottom: 20px; right: 20px; z-index: 9999;">
+    <!-- Agent Toggle Button -->
+    <div id="agent-toggle" style="width: 70px; height: 70px; background: linear-gradient(135deg, #3b82f6, #2563eb); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4); transition: all 0.3s ease; border: 3px solid rgba(255, 255, 255, 0.1);">
+        <i class="bi bi-robot" style="color: white; font-size: 28px;"></i>
+    </div>
+    
+    <!-- Agent Window -->
+    <div id="agent-window" style="display: none; position: absolute; bottom: 90px; right: 0; width: 400px; height: 600px; background: rgba(15, 23, 42, 0.98); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 20px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6); overflow: hidden;">
+        <!-- Agent Header -->
+        <div style="padding: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(37, 99, 235, 0.05));">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <div style="width: 45px; height: 45px; background: linear-gradient(135deg, #3b82f6, #2563eb); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);">
+                    <i class="bi bi-robot" style="color: white; font-size: 20px;"></i>
+                </div>
+                <div>
+                    <div style="color: white; font-weight: 700; font-size: 16px; font-family: 'Poppins', sans-serif;">MoveEase AI</div>
+                    <div id="agent-status" style="color: #3b82f6; font-size: 13px; font-weight: 500;">Click to speak or type...</div>
+                </div>
+            </div>
+            <button id="agent-close" style="background: none; border: none; color: #94a3b8; font-size: 20px; cursor: pointer; padding: 8px; border-radius: 8px; transition: all 0.2s ease;">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        
+        <!-- Agent Messages -->
+        <div id="agent-messages" style="height: 340px; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px;">
+            <div class="ai-message" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(37, 99, 235, 0.1)); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 16px; padding: 16px; color: #e2e8f0; font-size: 14px; max-width: 90%; align-self: flex-start; line-height: 1.5;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                    <i class="bi bi-robot" style="color: #3b82f6; font-size: 16px;"></i>
+                    <span style="font-weight: 600; color: #3b82f6;">AI Agent</span>
+                </div>
+                👋 Hi! I'm your MoveEase AI assistant. <strong>Click the microphone to speak</strong> or <strong>type your question</strong> about our moving services!
+            </div>
+        </div>
+        
+        <!-- Input Section -->
+        <div style="padding: 20px; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+            <!-- Text Input (Primary) -->
+            <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+                <input type="text" id="agent-input" placeholder="Type your question here..." style="flex: 1; padding: 16px; background: rgba(255, 255, 255, 0.15); border: 2px solid rgba(59, 130, 246, 0.5); border-radius: 12px; color: #ffffff; font-size: 14px; transition: all 0.3s ease; outline: none; font-weight: 500;" />
+                <button id="send-btn" style="padding: 16px 20px; background: linear-gradient(135deg, #3b82f6, #2563eb); border: none; border-radius: 12px; color: white; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);">
+                    <i class="bi bi-send-fill" style="font-size: 16px;"></i>
+                </button>
+            </div>
+            
+            <!-- Voice Input (Secondary) -->
+            <button id="voice-btn" style="width: 100%; padding: 14px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(37, 99, 235, 0.1)); border: 1px solid rgba(59, 130, 246, 0.4); border-radius: 12px; color: #3b82f6; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: all 0.3s ease; font-size: 14px;">
+                <i class="bi bi-mic-fill" style="font-size: 16px;"></i>
+                <span id="voice-text">Or click to speak</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+#agent-toggle:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 12px 30px rgba(59, 130, 246, 0.5);
+}
+
+#agent-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+#voice-btn:hover {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(37, 99, 235, 0.2));
+    border-color: rgba(59, 130, 246, 0.6);
+    color: #60a5fa;
+}
+
+#send-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+}
+
+#agent-input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+    background: rgba(255, 255, 255, 0.2);
+}
+
+#agent-input::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+    opacity: 1;
+    font-weight: 400;
+}
+
+#agent-messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+#agent-messages::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 3px;
+}
+
+#agent-messages::-webkit-scrollbar-thumb {
+    background: rgba(59, 130, 246, 0.3);
+    border-radius: 3px;
+}
+
+/* Make text input more visible */
+#agent-input {
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+#agent-input:hover {
+    border-color: rgba(59, 130, 246, 0.7);
+    background: rgba(255, 255, 255, 0.18);
+}
+</style>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+    let isListening = false;
+    let recognition = null;
+
+    // Initialize speech recognition
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.continuous = true; // Changed to true to prevent auto-stop
+        recognition.interimResults = true; // Show results in real-time
+        recognition.lang = 'en-US';
+    }
+
+    // TTS function using Cartesia
+    function playTTS(text, button) {
+        const originalContent = button.innerHTML;
+        button.innerHTML = '<i class="bi bi-hourglass-split" style="font-size: 14px;"></i><span>Loading...</span>';
+        button.disabled = true;
+        
+        fetch('/voice/tts', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ text: text })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.blob();
+        })
+        .then(audioBlob => {
+            const audioUrl = URL.createObjectURL(audioBlob);
+            const audio = new Audio(audioUrl);
+            
+            button.innerHTML = '<i class="bi bi-play-fill" style="font-size: 14px;"></i><span>Playing...</span>';
+            
+            audio.play();
+            
+            audio.onended = () => {
+                button.innerHTML = originalContent;
+                button.disabled = false;
+                URL.revokeObjectURL(audioUrl);
+            };
+            
+            audio.onerror = () => {
+                button.innerHTML = originalContent;
+                button.disabled = false;
+                URL.revokeObjectURL(audioUrl);
+                alert('Error playing audio');
+            };
+        })
+        .catch(error => {
+            console.error('TTS Error:', error);
+            button.innerHTML = originalContent;
+            button.disabled = false;
+            alert('Text-to-speech service is currently unavailable');
+        });
+    }
+
+    // DOM elements
+    const agentToggle = document.getElementById('agent-toggle');
+    const agentWindow = document.getElementById('agent-window');
+    const agentClose = document.getElementById('agent-close');
+    const agentMessages = document.getElementById('agent-messages');
+    const agentInput = document.getElementById('agent-input');
+    const sendBtn = document.getElementById('send-btn');
+    const voiceBtn = document.getElementById('voice-btn');
+    const voiceText = document.getElementById('voice-text');
+    const agentStatus = document.getElementById('agent-status');
+
+    // Debug: Check if elements are found
+    console.log('AI Agent elements:', {
+        agentToggle: !!agentToggle,
+        agentWindow: !!agentWindow,
+        agentInput: !!agentInput,
+        sendBtn: !!sendBtn
+    });
+
+    // Toggle agent window
+    agentToggle.addEventListener('click', () => {
+        agentWindow.style.display = agentWindow.style.display === 'none' ? 'block' : 'none';
+        // Focus on input when opening
+        if (agentWindow.style.display === 'block') {
+            setTimeout(() => agentInput.focus(), 100);
+        }
+    });
+
+    agentClose.addEventListener('click', () => {
+        agentWindow.style.display = 'none';
+    });
+
+    // Send message function
+    function sendMessage(message) {
+        if (!message.trim()) return;
+        
+        console.log('Sending message:', message);
+        
+        // Add user message
+        addMessage(message, 'user');
+        
+        // Clear input
+        agentInput.value = '';
+        
+        // Show thinking status
+        agentStatus.textContent = 'Thinking...';
+        agentStatus.style.color = '#f59e0b';
+        
+        // Send to backend
+        fetch('/chat', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ message: message })
+        })
+        .then(response => {
+            console.log('Response status:', response.status);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('Response data:', data);
+            agentStatus.textContent = 'Click to speak or type...';
+            agentStatus.style.color = '#3b82f6';
+            addMessage(data.response, 'ai');
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            agentStatus.textContent = 'Click to speak or type...';
+            agentStatus.style.color = '#3b82f6';
+            addMessage('Sorry, I encountered an error. Please try again.', 'ai');
+        });
+    }
+
+    // Add message to chat
+    function addMessage(message, sender) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = sender === 'user' ? 'user-message' : 'ai-message';
+        
+        if (sender === 'user') {
+            messageDiv.style.cssText = 'background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(22, 163, 74, 0.1)); border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 16px; padding: 16px; color: #e2e8f0; font-size: 14px; max-width: 90%; align-self: flex-end; margin-left: auto; line-height: 1.5;';
+            messageDiv.innerHTML = `<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;"><i class="bi bi-person-fill" style="color: #22c55e; font-size: 16px;"></i><span style="font-weight: 600; color: #22c55e;">You</span></div>${message}`;
+        } else {
+            // Parse Markdown
+            const parsedMessage = marked.parse(message);
+            
+            messageDiv.style.cssText = 'background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(37, 99, 235, 0.1)); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 16px; padding: 16px; color: #e2e8f0; font-size: 14px; max-width: 90%; align-self: flex-start; line-height: 1.5;';
+            messageDiv.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                    <i class="bi bi-robot" style="color: #3b82f6; font-size: 16px;"></i>
+                    <span style="font-weight: 600; color: #3b82f6;">AI Agent</span>
+                </div>
+                <div style="margin-bottom: 12px;">${parsedMessage}</div>
+                <button onclick="playTTS('${message.replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, ' ')}', this)" 
+                        style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); border: none; border-radius: 8px; color: white; padding: 8px 12px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.3s ease; box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);">
+                    <i class="bi bi-volume-up-fill" style="font-size: 14px;"></i>
+                    <span>Listen</span>
+                </button>
+            `;
+        }
+        
+        agentMessages.appendChild(messageDiv);
+        agentMessages.scrollTop = agentMessages.scrollHeight;
+    }
+
+    // Text input handlers
+    sendBtn.addEventListener('click', () => {
+        console.log('Send button clicked, input value:', agentInput.value);
+        sendMessage(agentInput.value);
+    });
+
+    agentInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            console.log('Enter pressed, input value:', agentInput.value);
+            sendMessage(agentInput.value);
+        }
+    });
+
+    // Test input visibility
+    agentInput.addEventListener('focus', () => {
+        console.log('Input focused');
+    });
+
+    agentInput.addEventListener('input', (e) => {
+        console.log('Input changed:', e.target.value);
+    });
+
+    // Voice input handlers (Secondary method)
+    if (recognition) {
+        voiceBtn.addEventListener('click', () => {
+            if (isListening) {
+                recognition.stop();
+            } else {
+                // Clear input first if starting fresh? Maybe optional.
+                // agentInput.value = ''; 
+                recognition.start();
+            }
+        });
+
+        recognition.onstart = () => {
+            isListening = true;
+            voiceText.textContent = 'Listening...';
+            agentStatus.textContent = 'Listening...';
+            agentStatus.style.color = '#ef4444';
+            voiceBtn.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+            voiceBtn.style.color = 'white';
+            voiceBtn.style.transform = 'scale(1.02)';
+        };
+
+        recognition.onresult = (event) => {
+            // Because continuous=true, we handle intermediate results
+            const transcript = Array.from(event.results)
+                .map(result => result[0].transcript)
+                .join('');
+            
+            // Update input box in real-time
+            agentInput.value = transcript;
+            
+            // Optional: scroll input to end?
+            agentInput.scrollLeft = agentInput.scrollWidth;
+        };
+
+        recognition.onend = () => {
+            isListening = false;
+            voiceText.textContent = 'Or click to speak';
+            agentStatus.textContent = 'Tap Send to submit'; // Hint to user
+            agentStatus.style.color = '#3b82f6';
+            voiceBtn.style.background = 'linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(37, 99, 235, 0.1))';
+            voiceBtn.style.color = '#3b82f6';
+            voiceBtn.style.transform = 'scale(1)';
+            
+            // NOTE: We do NOT auto-send here because user might want to edit or text might be incomplete.
+            // The "5-7 second cutoff" issue is mitigated by continuous=true, so it won't stop until user stops or really long silence.
+        };
+
+        recognition.onerror = (event) => {
+            console.error('Speech recognition error', event.error);
+            isListening = false;
+            voiceText.textContent = 'Or click to speak';
+            agentStatus.textContent = 'Error: ' + event.error;
+            agentStatus.style.color = '#ef4444';
+            voiceBtn.style.background = 'linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(37, 99, 235, 0.1))';
+            voiceBtn.style.color = '#3b82f6';
+            voiceBtn.style.transform = 'scale(1)';
+        };
+    } else {
+        voiceBtn.addEventListener('click', () => {
+            alert('Speech recognition is not supported in your browser. Please type your question instead.');
+        });
+        voiceText.textContent = 'Speech not supported';
+    }
+    </script>

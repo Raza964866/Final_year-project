@@ -1,0 +1,65 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ customer.Name }} - Admin{% endblock %}
+{% block header_title %}Customer Profile{% endblock %}
+{% block header_subtitle %}View detailed customer information{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="glass-panel p-5" style="border-radius: 20px;">
+                <div class="text-center mb-5">
+                    <div class="bg-gradient-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3 shadow-lg"
+                        style="width: 100px; height: 100px; background: linear-gradient(135deg, #0d6efd, #0dcaf0);">
+                        <span class="text-white display-4 fw-bold">{{ customer.Name[:1].upper() }}</span>
+                    </div>
+                    <h2 class="text-white mb-1">{{ customer.Name }}</h2>
+                    <p class="text-secondary">Customer ID: {{ customer.CustomerID }}</p>
+                </div>
+
+                <div class="row g-4 justify-content-center mb-5">
+                    <div class="col-md-5">
+                        <div class="p-3 bg-dark bg-opacity-50 rounded border border-secondary border-opacity-25">
+                            <label class="text-secondary small text-uppercase fw-bold mb-1">Contact Email</label>
+                            <div class="text-white d-flex align-items-center gap-2" style="word-break: break-all;">
+                                <i class="bi bi-envelope"></i> {{ customer.Email }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="p-3 bg-dark bg-opacity-50 rounded border border-secondary border-opacity-25">
+                            <label class="text-secondary small text-uppercase fw-bold mb-1">Phone Number</label>
+                            <div class="text-white d-flex align-items-center gap-2">
+                                <i class="bi bi-telephone"></i> {{ customer.Phone }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="p-3 bg-dark bg-opacity-50 rounded border border-secondary border-opacity-25">
+                            <label class="text-secondary small text-uppercase fw-bold mb-1">Home Address</label>
+                            <div class="text-white d-flex align-items-center gap-2">
+                                <i class="bi bi-geo-alt"></i> {{ customer.Address }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="p-3 bg-dark bg-opacity-50 rounded border border-secondary border-opacity-25">
+                            <label class="text-secondary small text-uppercase fw-bold mb-1">CNIC</label>
+                            <div class="text-white d-flex align-items-center gap-2">
+                                <i class="bi bi-person-vcard"></i> {{ customer.Cnic }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('admin.customer_list') }}" class="btn btn-outline-light px-4">
+                        <i class="bi bi-arrow-left me-2"></i>Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

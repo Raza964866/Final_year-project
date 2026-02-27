@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Booking Reviews - MoveEase{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{{ url_for('index') }}">Home</a> <span>/</span> <a href="{{ url_for('customer.truck_owner_dashboard') }}">Dashboard</a>
+<span>/</span> Reviews
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="glass-panel p-4 p-md-5" style="border-radius: 20px;">
+            <div class="text-center mb-4">
+                <h2 class="mb-2 text-white">Customer Reviews</h2>
+                <p class="text-secondary">Reviews for booking #{{ booking.ReferenceNumber }}</p>
+            </div>
+
+            {% if reviews %}
+            {% for review_data in reviews %}
+            {% set review = review_data[0] %}
+            {% set customer = review_data[1] %}
+            <div class="bg-dark bg-opacity-50 rounded-4 p-4 mb-3 border border-secondary border-opacity-25">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="text-white mb-0">{{ customer.Name }}</h6>
+                    <div class="text-warning">
+                        {% for i in range(review.Rating) %}
+                        <i class="bi bi-star-fill"></i>
+                        {% endfor %}
+                        {% for i in range(5 - review.Rating) %}
+                        <i class="bi bi-star text-secondary"></i>
+                        {% endfor %}
+                    </div>
+                </div>
+                <p class="text-secondary mb-0">{{ review.Comment }}</p>
+                <small class="text-muted">{{ review.ReviewDate.strftime('%B %d, %Y') }}</small>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-chat-square-text fs-1 text-secondary opacity-50 mb-3"></i>
+                <h5 class="text-white">No Reviews Yet</h5>
+                <p class="text-secondary">This booking hasn't received any reviews from customers.</p>
+            </div>
+            {% endif %}
+
+            <div class="text-center mt-4">
+                <a href="{{ url_for('customer.truck_owner_dashboard') }}" class="btn btn-outline-light">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

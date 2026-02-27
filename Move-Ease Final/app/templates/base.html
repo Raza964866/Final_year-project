@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MoveEase{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Antigravity Palette */
+            --bg-dark: #0f172a;
+            --bg-darker: #020617;
+            --surface-glass: rgba(255, 255, 255, 0.03);
+            --surface-glass-hover: rgba(255, 255, 255, 0.08);
+            --border-light: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-primary: #3b82f6;
+            /* Default Blue */
+            --accent-glow: rgba(59, 130, 246, 0.3);
+
+            /* Sidebar Variables */
+            --sidebar-width: 280px;
+            --header-height: 80px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-darker) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: var(--surface-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Layout Structure */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border-right: 1px solid var(--border-light);
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 3rem;
+            color: white;
+            text-decoration: none;
+        }
+
+        .sidebar-brand-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-primary), #60a5fa);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .sidebar-brand-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.875rem 1rem;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: var(--surface-glass-hover);
+            color: white;
+            border: 1px solid var(--border-light);
+        }
+
+        .nav-item i {
+            width: 24px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .user-profile {
+            margin-top: auto;
+            border-top: 1px solid var(--border-light);
+            padding-top: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #64748b, #475569);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+            border: 2px solid var(--border-light);
+        }
+
+        /* Main Content */
+        .main-wrapper {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-header {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2.5rem;
+            /* background: transparent; */
+        }
+
+        .breadcrumbs {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .breadcrumbs a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .breadcrumbs a:hover {
+            color: var(--accent-primary);
+        }
+
+        .breadcrumbs span {
+            margin: 0 0.5rem;
+            opacity: 0.5;
+        }
+
+        .page-content {
+            padding: 0 2.5rem 2.5rem 2.5rem;
+            flex: 1;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Mobile Toggle */
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Global UI Elements */
+        .btn-antigravity {
+            background: linear-gradient(135deg, var(--accent-primary) 0%, #2563eb 100%);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            color: white;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-antigravity::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-antigravity:hover::before {
+            left: 100%;
+        }
+
+        .btn-antigravity:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px var(--accent-glow);
+            color: white;
+        }
+
+        /* Flash Messages */
+        .alert-glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .alert-success {
+            border-left: 4px solid #10b981;
+        }
+
+        .alert-danger {
+            border-left: 4px solid #ef4444;
+        }
+
+        .alert-warning {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .alert-info {
+            border-left: 4px solid #3b82f6;
+        }
+
+        @media (max-width: 991px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .mobile-toggle {
+                display: block;
+            }
+
+            .page-content {
+                padding: 1rem;
+            }
+
+            .top-header {
+                padding: 0 1rem;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <a href="#" class="sidebar-brand">
+                <div class="sidebar-brand-icon">
+                    <i class="fas fa-layer-group"></i>
+                </div>
+                <div class="sidebar-brand-text">MoveEase</div>
+            </a>
+
+            <nav class="nav-menu">
+                <!-- Logic to determine active state using request.endpoint -->
+                {% set endpoint = request.endpoint %}
+
+                {% if endpoint and ('staff' in endpoint or 'staff' in request.path) %}
+                <!-- Staff Menu -->
+                <a href="{{ url_for('staff.dashboard') }}"
+                    class="nav-item {% if 'dashboard' in endpoint and 'staff' in endpoint %}active{% endif %}">
+                    <i class="bi bi-grid-fill"></i> Dashboard
+                </a>
+                <a href="{{ url_for('staff.pending_task') }}"
+                    class="nav-item {% if 'pending_task' in endpoint %}active{% endif %}">
+                    <i class="bi bi-clock-history"></i> Pending Tasks
+                </a>
+                <a href="{{ url_for('staff.staff_review') }}"
+                    class="nav-item {% if 'review' in endpoint %}active{% endif %}">
+                    <i class="bi bi-star-fill"></i> My Reviews
+                </a>
+                {% elif endpoint and ('admin' in endpoint or 'admin' in request.path) %}
+                <!-- Admin Menu (Placeholder) -->
+                <a href="{{ url_for('admin.dashboard') }}"
+                    class="nav-item {% if 'dashboard' in endpoint and 'admin' in endpoint %}active{% endif %}">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+                {% else %}
+                <!-- General / Fallback Menu -->
+                <a href="/" class="nav-item">
+                    <i class="bi bi-house"></i> Home
+                </a>
+                <a href="{{ url_for('customer.about') }}" class="nav-item">
+                    <i class="bi bi-info-circle"></i> About Us
+                </a>
+                <a href="{{ url_for('customer.contact') }}" class="nav-item">
+                    <i class="bi bi-envelope"></i> Contact
+                </a>
+                {% if session.get('customer_id') %}
+                <a href="{{ url_for('customer.dashboard') }}" class="nav-item">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+                <a href="{{ url_for('customer.booking') }}" class="nav-item">
+                    <i class="bi bi-plus-circle"></i> New Booking
+                </a>
+                <a href="{{ url_for('customer.check_availability') }}" class="nav-item">
+                    <i class="bi bi-calendar-check"></i> Check Availability
+                </a>
+                {% endif %}
+                {% endif %}
+            </nav>
+
+            {% if session.get('truck_owner_id') %}
+            <div class="user-profile">
+                <a href="{{ url_for('auth.truck_owner_logout') }}" class="btn btn-sm btn-danger px-3 py-2"
+                    title="Logout">
+                    <i class="bi bi-box-arrow-right me-1"></i>Logout
+                </a>
+            </div>
+            {% elif session.get('customer_id') %}
+            <div class="user-profile">
+                <a href="{{ url_for('auth.customer_logout') }}" class="btn btn-sm btn-danger px-3 py-2"
+                    title="Logout">
+                    <i class="bi bi-box-arrow-right me-1"></i>Logout
+                </a>
+            </div>
+            {% endif %}
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <main class="main-wrapper">
+            <header class="top-header">
+                <button class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('active')">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="breadcrumbs">
+                    {% block breadcrumbs %}
+                    <a href="#">Home</a> <span>/</span> Dashboard
+                    {% endblock %}
+                </div>
+            </header>
+
+            <div class="page-content">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-glass alert-{{ category }} alert-dismissible fade show" role="alert">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <div>{{ message }}</div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+                </div>
+                {% endfor %}
+                {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    {% block scripts %}{% endblock %}
+
+    {% include 'ai_agent.html' %}
+</body>
+
+</html>

@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}Secure Payment - MoveEase{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{{ url_for('index') }}">Home</a> <span>/</span> <a href="{{ url_for('customer.dashboard') }}">Dashboard</a>
+<span>/</span> Payment
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .StripeElement {
+        background-color: rgba(15, 23, 42, 0.6);
+        padding: 16px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border-light);
+        color: white;
+        transition: box-shadow 150ms ease;
+    }
+
+    .StripeElement:hover {
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .StripeElement--focus {
+        border-color: var(--accent-primary);
+        box-shadow: 0 1px 3px 0 #cfd7df;
+    }
+
+    .StripeElement--invalid {
+        border-color: #ef4444;
+    }
+
+    .StripeElement--webkit-autofill {
+        background-color: #fefde5 !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+
+        <div class="text-center mb-4">
+            <h2 class="mb-2">Secure Payment</h2>
+            <p class="text-secondary">Complete your transaction securely with Stripe</p>
+        </div>
+
+        <div class="glass-panel p-4 mb-4" style="border-radius: 16px;">
+            <div
+                class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-secondary border-opacity-25">
+                <h5 class="mb-0 text-white">Order Summary</h5>
+                <span class="badge bg-primary text-white fw-bold px-3 py-2">REF: {{ booking.ReferenceNumber }}</span>
+            </div>
+
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-secondary">Move Date</span>
+                <span class="text-white">{{ booking.MoveDate.strftime('%b %d, %Y') }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-secondary">Truck Type</span>
+                <span class="text-white">{{ booking.TruckType }} ({{ booking.NumberOfTrucks }}x)</span>
+            </div>
+            <div class="d-flex justify-content-between mt-3 pt-3 border-top border-secondary border-opacity-25">
+                <span class="text-white fw-bold">Total Amount</span>
+                <span class="text-success fw-bold fs-4">PKR {{ payment.Amount }}</span>
+            </div>
+        </div>
+
+        <div class="glass-panel p-4" style="border-radius: 16px;">
+            <form id="payment-form">
+                <div class="mb-4">
+                    <label class="form-label text-secondary mb-3">Card Details</label>
+                    <div id="card-element">
+                        <!-- A Stripe Element will be inserted here. -->
+                    </div>
+                    <!-- Used to display form errors. -->
+                    <div id="card-errors" role="alert" class="text-danger mt-2 small"></div>
+                </div>
+
+                <button type="submit" id="submit-button"
+                    class="btn btn-antigravity w-100 py-3 d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-lock-fill"></i> Pay PKR {{ payment.Amount }}
+                </button>
+            </form>
+
+            <div class="mt-4 text-center">
+                <p class="text-secondary small mb-0"><i class="bi bi-shield-check me-1"></i> Your payment information is
+                    encrypted and secure.</p>
+                <div class="d-flex justify-content-center gap-2 mt-2 opacity-50">
+                    <i class="fab fa-cc-visa fs-4 text-white"></i>
+                    <i class="fab fa-cc-mastercard fs-4 text-white"></i>
+                    <i class="fab fa-cc-amex fs-4 text-white"></i>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    // Initialize Stripe
+    const stripe = Stripe('{{ stripe_publishable_key }}');
+    const elements = stripe.elements();
+
+    // Custom styling
+    const style = {
+        base: {
+            color: '#ffffff',
+            fontFamily: '"Inter", sans-serif',
+            fontSmoothing: 'antialiased',
+            fontSize: '16px',
+            '::placeholder': {
+                color: '#94a3b8'
+            },
+            iconColor: '#ffffff'
+        },
+        invalid: {
+            color: '#ef4444',
+            iconColor: '#ef4444'
+        }
+    };
+
+    // Create card element
+    const cardElement = elements.create('card', { style: style });
+    cardElement.mount('#card-element');
+
+    // Handle real-time validation errors
+    cardElement.on('change', function (event) {
+        var displayError = document.getElementById('card-errors');
+        if (event.error) {
+            displayError.textContent = event.error.message;
+        } else {
+            displayError.textContent = '';
+        }
+    });
+
+    // Handle form submission
+    const form = document.getElementById('payment-form');
+    const submitButton = document.getElementById('submit-button');
+
+    form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        submitButton.disabled = true;
+        const originalText = submitButton.innerHTML;
+        submitButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Processing...';
+
+        const { paymentMethod, error } = await stripe.createPaymentMethod({
+            type: 'card',
+            card: cardElement,
+        });
+
+        if (error) {
+            // Show error
+            const errorElement = document.getElementById('card-errors');
+            errorElement.textContent = error.message;
+            submitButton.disabled = false;
+            submitButton.innerHTML = originalText;
+        } else {
+            // Send to server
+            stripePaymentHandler(paymentMethod, originalText);
+        }
+    });
+
+    async function stripePaymentHandler(paymentMethod, originalText) {
+        try {
+            const response = await fetch("{{ url_for('customer.process_payment') }}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    payment_method_id: paymentMethod.id,
+                    booking_id: {{ booking.BookingID }}
+                })
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+        // Success UI
+        submitButton.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i> Payment Successful';
+        submitButton.classList.remove('btn-antigravity');
+        submitButton.classList.add('btn-success');
+
+        setTimeout(() => {
+            window.location.href = "{{ url_for('customer.dashboard') }}";
+        }, 1500);
+    } else {
+        // Server error
+        const errorElement = document.getElementById('card-errors');
+        errorElement.textContent = result.error;
+        submitButton.disabled = false;
+        submitButton.innerHTML = originalText;
+    }
+        } catch (err) {
+        const errorElement = document.getElementById('card-errors');
+        errorElement.textContent = "An error occurred. Please try again.";
+        submitButton.disabled = false;
+        submitButton.innerHTML = originalText;
+    }
+    }
+</script>
+{% endblock %}

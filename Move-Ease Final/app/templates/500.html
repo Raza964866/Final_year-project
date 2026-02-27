@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error - MoveEase{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column align-items-center justify-content-center" style="min-height: 70vh;">
+    <div class="text-center">
+        <div
+            style="font-size: 8rem; font-weight: 800; line-height: 1; background: linear-gradient(135deg, #ef4444, #f87171); -webkit-background-clip: text; -webkit-text-fill-color: transparent; opacity: 0.8;">
+            500
+        </div>
+        <h2 class="mt-4 mb-3">Internal Server Error</h2>
+        <p class="text-secondary mb-5" style="font-size: 1.1rem; max-width: 400px; margin: 0 auto;">
+            Something went wrong on our end. We are working to fix this issue. Please try again later.
+        </p>
+
+        <a href="/" class="btn btn-antigravity btn-lg">
+            <i class="bi bi-house-door me-2"></i> Back to Home
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block breadcrumbs %}
+<a href="/">Home</a> <span>/</span> 500 Error
+{% endblock %}

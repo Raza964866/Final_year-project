@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}My Reviews - MoveEase{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{{ url_for('index') }}">Home</a> <span>/</span> <a
+    href="{{ url_for('customer.truck_owner_dashboard') }}">Dashboard</a> <span>/</span> Reviews
+{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <!-- Header -->
+    <div class="col-12">
+        <div class="glass-panel p-4 d-flex justify-content-between align-items-center" style="border-radius: 16px;">
+            <div>
+                <h2 class="mb-1 text-white">My Reviews</h2>
+                <p class="text-secondary mb-0">What customers are saying about your service.</p>
+            </div>
+            <div class="text-end">
+                <h2 class="text-warning mb-0 fw-bold">4.8</h2>
+                <div class="text-warning small">
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-half"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% if reviews %}
+    {% for review in reviews %}
+    <div class="col-md-6 col-lg-4">
+        <div class="glass-panel p-4 h-100 position-relative"
+            style="border-radius: 16px; transition: transform 0.3s ease;">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-primary bg-opacity-20 text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                        style="width: 40px; height: 40px;">
+                        {{ review.CustomerName[:2].upper() }}
+                    </div>
+                    <div>
+                        <h6 class="mb-0 text-white">{{ review.CustomerName }}</h6>
+                        <small class="text-secondary">{{ review.CreatedAt.strftime('%b %d, %Y') }}</small>
+                    </div>
+                </div>
+                <div class="text-warning small">
+                    {% for i in range(review.Rating) %}
+                    <i class="bi bi-star-fill"></i>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <p class="text-secondary mb-3 fst-italic">"{{ review.Comment }}"</p>
+
+            <div
+                class="d-flex justify-content-between align-items-center pt-3 border-top border-secondary border-opacity-25">
+                <span class="text-secondary small">Booking Ref: #{{ review.BookingReference }}</span>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="col-12">
+        <div class="glass-panel p-5 text-center" style="border-radius: 16px;">
+            <i class="bi bi-chat-left-text fs-1 text-secondary opacity-50 mb-3"></i>
+            <h4 class="text-white">No reviews yet</h4>
+            <p class="text-secondary">Completed bookings will appear here once customers leave feedback.</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

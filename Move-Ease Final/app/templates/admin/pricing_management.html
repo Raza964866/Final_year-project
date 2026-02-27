@@ -1,0 +1,56 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Pricing Management - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Truck Pricing Management</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Truck Type</th>
+                                    <th>Base Price (PKR)</th>
+                                    <th>Price per KM (PKR)</th>
+                                    <th>Last Updated</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for pricing in pricing_data %}
+                                <tr>
+                                    <form method="POST" class="d-inline">
+                                        <td>
+                                            <input type="hidden" name="truck_type" value="{{ pricing.TruckType }}">
+                                            <strong>{{ pricing.TruckType }}</strong>
+                                        </td>
+                                        <td>
+                                            <input type="number" name="base_price" value="{{ pricing.BasePrice }}" 
+                                                   class="form-control" min="0" step="0.01" required>
+                                        </td>
+                                        <td>
+                                            <input type="number" name="price_per_km" value="{{ pricing.PricePerKm }}" 
+                                                   class="form-control" min="0" step="0.01" required>
+                                        </td>
+                                        <td>{{ pricing.LastUpdated.strftime('%Y-%m-%d %H:%M') if pricing.LastUpdated else 'Never' }}</td>
+                                        <td>
+                                            <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                                        </td>
+                                    </form>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

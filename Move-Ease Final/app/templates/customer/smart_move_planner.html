@@ -1,0 +1,454 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Move Planner - MoveEase{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    /* Map Styles */
+    .map-search-overlay {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        right: 20px;
+        z-index: 1000;
+    }
+
+    /* Search Results */
+    .search-results {
+        background: rgba(30, 41, 59, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        margin-top: 10px;
+        max-height: 300px;
+        overflow-y: auto;
+        color: white;
+        display: none;
+    }
+
+    .search-result-item {
+        padding: 10px 15px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .search-result-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Leaflet Overrides */
+    .leaflet-control-zoom {
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    .leaflet-control-zoom a {
+        background: rgba(30, 41, 59, 0.9) !important;
+        color: white !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+
+    ::placeholder {
+        color: rgba(255, 255, 255, 0.7) !important;
+        opacity: 1;
+    }
+
+    :-ms-input-placeholder {
+        color: rgba(255, 255, 255, 0.7) !important;
+    }
+
+    ::-ms-input-placeholder {
+        color: rgba(255, 255, 255, 0.7) !important;
+    }
+</style>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{{ url_for('index') }}">Home</a> <span>/</span> <a href="{{ url_for('customer.dashboard') }}">Dashboard</a>
+<span>/</span> Smart Move Planner
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row min-vh-100 justify-content-center align-items-center">
+        <div class="col-lg-8">
+            <div class="glass-panel p-4 p-md-5"
+                style="border-radius: 24px; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1);">
+
+                <div class="text-center mb-5">
+                    <div class="d-inline-flex align-items-center justify-content-center mb-3"
+                        style="width: 60px; height: 60px; border-radius: 16px; background: linear-gradient(135deg, var(--accent-primary), #60a5fa); box-shadow: 0 0 20px var(--accent-glow);">
+                        <i class="fas fa-brain text-white fs-3"></i>
+                    </div>
+                    <h2 class="display-6 fw-bold text-white mb-2">Smart Move Planner</h2>
+                    <p class="text-secondary">Ai-Powered Logistics Planning for Your Peace of Mind</p>
+                </div>
+
+                {% if result %}
+                <!-- Result Section -->
+                <div class="mb-5 p-4"
+                    style="background: rgba(59, 130, 246, 0.15); border-radius: 16px; border: 1px solid rgba(59, 130, 246, 0.3);">
+                    <h4 class="text-white mb-4"><i class="bi bi-stars text-warning me-2"></i>Recommended Plan</h4>
+
+                    <div class="row g-3 mb-4">
+                        {% for item in result.recommendation %}
+                        {% if item.count > 0 %}
+                        <div class="col-md-6">
+                            <div class="p-4 h-100 rounded-3"
+                                style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255, 255, 255, 0.1);">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h5 class="mb-0 text-white fw-bold">{{ item.truck }}</h5>
+                                    <span class="badge bg-primary rounded-pill px-3 py-2">Quantity: {{ item.count
+                                        }}</span>
+                                </div>
+                                <div class="text-secondary small mt-2">
+                                    <i class="fas fa-truck-loading me-1"></i>
+                                    {% if item.truck == 'Mazda' %}2 Loaders Included
+                                    {% elif item.truck == '6-Wheeler' %}2 Loaders Included
+                                    {% elif item.truck == '10-Wheeler' %}2 Loaders Included
+                                    {% elif item.truck == '22-Wheeler' %}3 Loaders Included
+                                    {% endif %}
+                                    <br>
+                                    <i class="fas fa-money-bill me-1"></i> Base: {{ item.base_cost }} | Distance: {{
+                                    item.distance_cost }}
+                                    <br>
+                                    <strong>Total: PKR {{ item.total_cost }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex align-items-center mb-3 text-white p-3 rounded"
+                        style="background: rgba(255, 255, 255, 0.05);">
+                        <i class="fas fa-users me-3 text-info fs-4"></i>
+                        <div>
+                            <span class="d-block text-secondary small">Staff Allocation</span>
+                            <span class="fw-bold fs-5">{{ result.total_loaders }} Staff Members Included</span>
+                        </div>
+                    </div>
+
+                    {% if result.distance %}
+                    <div class="d-flex align-items-center mb-3 text-white p-3 rounded"
+                        style="background: rgba(255, 255, 255, 0.05);">
+                        <i class="fas fa-route me-3 text-warning fs-4"></i>
+                        <div>
+                            <span class="d-block text-secondary small">Distance</span>
+                            <span class="fw-bold fs-5">{{ result.distance }} km</span>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="p-3 rounded-3 mb-4"
+                        style="background: rgba(15, 23, 42, 0.6); border-left: 4px solid var(--accent-primary);">
+                        <h6 class="text-white mb-1">AI Reasoning</h6>
+                        <p class="text-gray-300 mb-0 small fst-italic" style="color: #cbd5e1;">{{ result.reasoning }}
+                        </p>
+                    </div>
+
+                    <div class="mt-4 text-center">
+                        <a href="{{ url_for('customer.booking') }}"
+                            class="btn btn-antigravity btn-lg px-5 py-3 rounded-pill shadow-lg border-white">
+                            <span class="fs-5">Book This Plan</span> <i class="bi bi-arrow-right ms-2"></i>
+                        </a>
+                        <p class="text-secondary small mt-3">Ready to move? Click above to proceed.</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('customer.smart_move_planner') }}">
+                    <div class="row g-4">
+
+                        <!-- Address Fields -->
+                        <div class="col-12">
+                            <label class="form-label text-white fw-medium mb-2">Pickup Address</label>
+                            <input type="text" class="form-control form-control-lg border-0 text-white"
+                                id="pickupAddress" name="pickupAddress"
+                                style="background: rgba(0, 0, 0, 0.6) !important; color: white !important; border-bottom: 2px solid rgba(255,255,255,0.1) !important; cursor: pointer;"
+                                placeholder="Click to select pickup location" readonly required
+                                onclick="selectPickupLocation()">
+                            <input type="hidden" id="pickupCoords" name="pickupCoords">
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label text-white fw-medium mb-2">Destination Address</label>
+                            <input type="text" class="form-control form-control-lg border-0 text-white"
+                                id="destinationAddress" name="destinationAddress"
+                                style="background: rgba(0, 0, 0, 0.6) !important; color: white !important; border-bottom: 2px solid rgba(255,255,255,0.1) !important; cursor: pointer;"
+                                placeholder="Click to select destination location" readonly required
+                                onclick="selectDestinationLocation()">
+                            <input type="hidden" id="dropoffCoords" name="dropoffCoords">
+                        </div>
+
+                        <!-- Q1 -->
+                        <div class="col-12">
+                            <label class="form-label text-white fw-medium mb-2">1. What are you moving?</label>
+                            <select name="move_type" class="form-select form-select-lg border-0 text-white"
+                                style="background: rgba(0, 0, 0, 0.6) !important; color: white !important; border-bottom: 2px solid rgba(255,255,255,0.1) !important;" required>
+                                <option value="" selected disabled>Select Move Type</option>
+                                <option value="House">House</option>
+                                <option value="Apartment">Apartment</option>
+                                <option value="Office">Office</option>
+                                <option value="Shop">Shop</option>
+                                <option value="Warehouse">Warehouse</option>
+                                <option value="Single Room">Single Room</option>
+                            </select>
+                        </div>
+
+                        <!-- Q2 -->
+                        <div class="col-12">
+                            <label class="form-label text-white fw-medium mb-2">2. List all rooms with their
+                                count</label>
+                            <textarea name="rooms" rows="3" class="form-control form-control-lg border-0 text-white"
+                                style="background: rgba(0, 0, 0, 0.6) !important; color: white !important; border-bottom: 2px solid rgba(255,255,255,0.1) !important;"
+                                placeholder="e.g. 4-Bedrooms, 1-Living room, 1-Kitchen..." required></textarea>
+                        </div>
+
+                        <!-- Q3 -->
+                        <div class="col-12">
+                            <label class="form-label text-white fw-medium mb-2">3. List all heavy items with
+                                quantities</label>
+                            <textarea name="heavy_items" rows="4"
+                                class="form-control form-control-lg border-0 text-white"
+                                style="background: rgba(0, 0, 0, 0.6) !important; color: white !important; border-bottom: 2px solid rgba(255,255,255,0.1) !important;"
+                                placeholder="e.g. 2 bed sets, 1 sofa set, 1 dining table, 1 refrigerator..."
+                                required></textarea>
+                        </div>
+
+                        <!-- Q4 -->
+                        <div class="col-md-6">
+                            <label class="form-label text-white fw-medium mb-2">4. Approximate Area (in Marla)</label>
+                            <div class="input-group">
+                                <input type="number" name="area" id="areaInput" step="1" min="1" max="50"
+                                    class="form-control form-control-lg border-0 text-white"
+                                    style="background: rgba(0, 0, 0, 0.6) !important; color: white !important; border-bottom: 2px solid rgba(255,255,255,0.1) !important;"
+                                    placeholder="e.g. 10 (Max 50)" required oninput="validateArea(this)">
+                                <span class="input-group-text border-0 text-secondary"
+                                    style="background: rgba(0, 0, 0, 0.6) !important; color: #cbd5e1 !important;">Marla</span>
+                            </div>
+                            <!-- Error Message Container -->
+                            <div id="areaError" class="text-danger mt-2 small" style="display: none;">
+                                <i class="bi bi-exclamation-circle me-1"></i> <span></span>
+                            </div>
+                        </div>
+
+                        <div class="col-12 mt-5">
+                            <button type="submit"
+                                class="btn btn-antigravity w-100 py-3 rounded-pill fw-bold fs-5 shadow-lg">
+                                <i class="bi bi-magic me-2"></i> Generate Smart Plan
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let selectingPickup = true;
+    let modalMap, modalMarker, selectedLocation;
+
+    function selectPickupLocation() {
+        selectingPickup = true;
+        openMapModal('Select Pickup Location');
+    }
+
+    function selectDestinationLocation() {
+        selectingPickup = false;
+        openMapModal('Select Destination Location');
+    }
+
+    function openMapModal(title) {
+        // Create modal HTML
+        const modalHTML = `
+            <div class="modal fade" id="mapModal" tabindex="-1">
+                <div class="modal-dialog modal-xl">
+                    <div class="modal-content bg-dark">
+                        <div class="modal-header border-secondary">
+                            <h5 class="modal-title text-white">${title}</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body p-0">
+                            <div style="height: 500px; position: relative;">
+                                <div class="map-search-overlay d-flex gap-2 p-3">
+                                    <input type="text" class="form-control" id="modalLocationSearch"
+                                        placeholder="Search location (e.g. DHA Phase 5)">
+                                    <button type="button" class="btn btn-primary" onclick="searchLocationModal()"><i
+                                            class="bi bi-search"></i></button>
+                                </div>
+                                <div class="search-results" id="modalSearchResults" style="position: absolute; top: 70px; left: 20px; right: 20px; z-index: 1000;"></div>
+                                <div id="modalMapContainer" style="height: 100%; width: 100%;"></div>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-secondary">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-primary" onclick="confirmLocation()" id="confirmBtn" disabled>Confirm Location</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Remove existing modal if any
+        const existingModal = document.getElementById('mapModal');
+        if (existingModal) existingModal.remove();
+
+        // Add modal to body
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('mapModal'));
+        modal.show();
+
+        // Initialize modal map
+        setTimeout(() => {
+            initModalMap();
+        }, 300);
+    }
+
+    function initModalMap() {
+        if (modalMap) {
+            modalMap.remove();
+        }
+
+        modalMap = L.map('modalMapContainer').setView([31.5204, 74.3587], 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(modalMap);
+
+        modalMap.on('click', function (e) {
+            const lat = e.latlng.lat;
+            const lng = e.latlng.lng;
+            handleModalMapClick(lat, lng);
+        });
+
+        document.getElementById('modalLocationSearch').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                searchLocationModal();
+            }
+        });
+    }
+
+    function handleModalMapClick(lat, lng) {
+        if (modalMarker) modalMap.removeLayer(modalMarker);
+        modalMarker = L.marker([lat, lng]).addTo(modalMap);
+
+        selectedLocation = { lat, lng };
+        document.getElementById('confirmBtn').disabled = false;
+
+        // Get address
+        fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`)
+            .then(response => response.json())
+            .then(data => {
+                selectedLocation.address = data.display_name;
+                modalMarker.bindPopup(`<b>Selected Location</b><br>${data.display_name}`).openPopup();
+            })
+            .catch(() => {
+                selectedLocation.address = `${lat}, ${lng}`;
+                modalMarker.bindPopup(`<b>Selected Location</b><br>${lat}, ${lng}`).openPopup();
+            });
+    }
+
+    function searchLocationModal() {
+        const query = document.getElementById('modalLocationSearch').value.trim();
+        if (!query) return;
+
+        const searchResults = document.getElementById('modalSearchResults');
+        searchResults.innerHTML = '<div class="search-result-item bg-dark text-white p-2">Searching...</div>';
+        searchResults.style.display = 'block';
+
+        fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=5&countrycodes=pk`)
+            .then(response => response.json())
+            .then(data => {
+                searchResults.innerHTML = '';
+                if (data.length === 0) {
+                    searchResults.innerHTML = '<div class="search-result-item bg-dark text-white p-2">No results found</div>';
+                    return;
+                }
+                data.forEach(result => {
+                    const item = document.createElement('div');
+                    item.className = 'search-result-item bg-dark text-white p-2 border-bottom border-secondary';
+                    item.style.cursor = 'pointer';
+                    item.textContent = result.display_name;
+                    item.onclick = () => {
+                        const lat = parseFloat(result.lat);
+                        const lng = parseFloat(result.lon);
+                        modalMap.setView([lat, lng], 15);
+                        handleModalMapClick(lat, lng);
+                        searchResults.style.display = 'none';
+                        document.getElementById('modalLocationSearch').value = '';
+                    };
+                    searchResults.appendChild(item);
+                });
+            })
+            .catch(() => {
+                searchResults.innerHTML = '<div class="search-result-item bg-dark text-white p-2">Search failed.</div>';
+            });
+    }
+
+    function confirmLocation() {
+        if (!selectedLocation) return;
+
+        if (selectingPickup) {
+            document.getElementById('pickupAddress').value = selectedLocation.address;
+            document.getElementById('pickupCoords').value = JSON.stringify([selectedLocation.lat, selectedLocation.lng]);
+        } else {
+            document.getElementById('destinationAddress').value = selectedLocation.address;
+            document.getElementById('dropoffCoords').value = JSON.stringify([selectedLocation.lat, selectedLocation.lng]);
+        }
+
+        // Close modal
+        bootstrap.Modal.getInstance(document.getElementById('mapModal')).hide();
+        selectedLocation = null;
+    }
+    function validateArea(input) {
+        const errorDiv = document.getElementById('areaError');
+        const errorSpan = errorDiv.querySelector('span');
+        const value = parseFloat(input.value);
+        let isValid = true;
+        let errorMessage = "";
+
+        // Check if value exists
+        if (!input.value) {
+            isValid = true; // Let required attribute handle empty
+            errorDiv.style.display = 'none';
+            return;
+        }
+
+        // Validate Integer
+        if (!Number.isInteger(value)) {
+            isValid = false;
+            errorMessage = "Please enter a whole number (no decimals).";
+        }
+        // Validate Positive
+        else if (value <= 0) {
+            isValid = false;
+            errorMessage = "Area cannot be negative or zero.";
+        }
+        // Validate Max
+        else if (value > 50) {
+            isValid = false;
+            errorMessage = "Area cannot exceed 50 Marla.";
+        }
+
+        if (!isValid) {
+            errorSpan.textContent = errorMessage;
+            errorDiv.style.display = 'block';
+            input.setCustomValidity(errorMessage);
+        } else {
+            errorDiv.style.display = 'none';
+            input.setCustomValidity("");
+        }
+    }
+</script>
+{% endblock %}

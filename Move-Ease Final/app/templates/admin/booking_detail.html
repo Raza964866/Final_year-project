@@ -1,0 +1,237 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Booking #{{ booking.ReferenceNumber }} - Admin{% endblock %}
+{% block header_title %}Booking Details{% endblock %}
+{% block header_subtitle %}Manage booking status and resource assignment{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row g-4">
+        <!-- Main Content Column -->
+        <div class="col-lg-8">
+            <!-- Status & Overview -->
+            <div class="glass-panel p-4 mb-4" style="border-radius: 16px;">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div>
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <h4 class="text-white mb-0">#{{ booking.ReferenceNumber }}</h4>
+                            {% if booking.Status == 'Approved' %}
+                            <span
+                                class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-3 rounded-pill">Approved</span>
+                            {% elif booking.Status == 'Pending' %}
+                            <span
+                                class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25 px-3 rounded-pill">Pending</span>
+                            {% elif booking.Status == 'Canceled' %}
+                            <span
+                                class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25 px-3 rounded-pill">Canceled</span>
+                            {% else %}
+                            <span class="badge bg-secondary px-3 rounded-pill">{{ booking.Status }}</span>
+                            {% endif %}
+                        </div>
+                        <p class="text-secondary mb-0">Created on {{ booking.BookingDate.strftime('%B %d, %Y') }}</p>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="p-3 bg-dark bg-opacity-50 rounded border border-secondary border-opacity-25">
+                            <label class="text-secondary small mb-1">Pickup</label>
+                            <p class="text-white mb-0"><i class="bi bi-geo-alt me-2 text-primary"></i>{{
+                                booking.PickupAddress }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 bg-dark bg-opacity-50 rounded border border-secondary border-opacity-25">
+                            <label class="text-secondary small mb-1">Droppoff</label>
+                            <p class="text-white mb-0"><i class="bi bi-geo-alt-fill me-2 text-danger"></i>{{
+                                booking.DropoffAddress }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resource Assignment -->
+            <div class="glass-panel p-4" style="border-radius: 16px;">
+                <h5 class="text-white mb-4"><i class="bi bi-sliders me-2 text-warning"></i>Resource Assignment</h5>
+
+                {% if booking.staff or booking.trucks %}
+                <!-- Display Assigned Resources -->
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h6 class="text-secondary small text-uppercase fw-bold mb-3">Assigned Staff</h6>
+                        {% if booking.staff %}
+                        {% for staff in booking.staff %}
+                        <div class="d-flex align-items-center gap-3 p-3 bg-dark bg-opacity-50 rounded mb-2">
+                            <div class="bg-secondary bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center"
+                                style="width: 32px; height: 32px;">
+                                <i class="bi bi-person text-secondary"></i>
+                            </div>
+                            <div>
+                                <div class="text-white fw-bold">{{ staff.Name }}</div>
+                                <div class="text-secondary small">{{ staff.Phone }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <p class="text-secondary fst-italic">No staff assigned.</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-secondary small text-uppercase fw-bold mb-3">Assigned List</h6>
+                        {% if booking.trucks %}
+                        {% for truck in booking.trucks %}
+                        <div class="d-flex align-items-center gap-3 p-3 bg-dark bg-opacity-50 rounded mb-2">
+                            <div class="bg-secondary bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center"
+                                style="width: 32px; height: 32px;">
+                                <i class="bi bi-truck text-secondary"></i>
+                            </div>
+                            <div>
+                                <div class="text-white fw-bold">{{ truck.TruckNumber }}</div>
+                                <div class="text-secondary small">{{ truck.TruckType }} • {{ truck.truck_owner.Name }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <p class="text-secondary fst-italic">No trucks assigned.</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% elif booking.Status != 'Rejected' %}
+                <!-- Assignment Form -->
+                {% if session.get('admin_error') %}
+                <div class="alert alert-danger bg-opacity-10 border-danger text-danger mb-4">
+                    <i class="bi bi-exclamation-triangle me-2"></i>{{ session.pop('admin_error') }}
+                </div>
+                {% endif %}
+                
+                <div class="alert alert-info bg-opacity-10 border-info text-info mb-4">
+                    <i class="bi bi-info-circle me-2"></i>Customer requested <strong>{{ booking.NumberOfTrucks
+                        }}</strong> truck(s). System requires <strong>{{ required_staff_count }}</strong> staff (loaders).
+                </div>
+
+                <form method="POST" action="{{ url_for('admin.assign_resources', booking_id=booking.BookingID) }}">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label text-white">Select Staff <span id="staffCounter" class="badge bg-secondary">0/{{ required_staff_count }}</span></label>
+                            <div class="bg-dark bg-opacity-50 border border-secondary border-opacity-25 rounded p-3"
+                                style="max-height: 250px; overflow-y: auto;">
+                                {% for staff in available_staff %}
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input bg-dark border-secondary staff-checkbox" type="checkbox"
+                                        name="staff_ids" value="{{ staff.StaffID }}" id="staff{{ staff.StaffID }}">
+                                    <label class="form-check-label text-secondary" for="staff{{ staff.StaffID }}">
+                                        <span class="text-white">{{ staff.Name }}</span> <small>({{ staff.Phone
+                                            }})</small>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white">Select Trucks</label>
+                            <div class="bg-dark bg-opacity-50 border border-secondary border-opacity-25 rounded p-3"
+                                style="max-height: 250px; overflow-y: auto;">
+                                {% for truck in available_trucks %}
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input bg-dark border-secondary" type="checkbox"
+                                        name="truck_ids" value="{{ truck.TruckID }}" id="truck{{ truck.TruckID }}">
+                                    <label class="form-check-label text-secondary" for="truck{{ truck.TruckID }}">
+                                        <span class="text-white">{{ truck.TruckNumber }}</span> <small>({{
+                                            truck.TruckType }})</small>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-antigravity px-4">Assign Resources</button>
+                    </div>
+                </form>
+                <script>
+                const requiredStaff = {{ required_staff_count }};
+                const checkboxes = document.querySelectorAll('.staff-checkbox');
+                const counter = document.getElementById('staffCounter');
+                
+                checkboxes.forEach(cb => {
+                    cb.addEventListener('change', () => {
+                        const selected = document.querySelectorAll('.staff-checkbox:checked').length;
+                        counter.textContent = `${selected}/${requiredStaff}`;
+                        counter.className = selected === requiredStaff ? 'badge bg-success' : selected > requiredStaff ? 'badge bg-danger' : 'badge bg-warning';
+                    });
+                });
+                </script>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar Column -->
+        <div class="col-lg-4">
+            <!-- Customer Card -->
+            <div class="glass-panel p-4 mb-4" style="border-radius: 16px;">
+                <h6 class="text-secondary small text-uppercase fw-bold mb-3">Customer</h6>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="bg-primary bg-opacity-20 text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                        style="width: 48px; height: 48px; font-size: 1.25rem;">
+                        {{ booking.customer.Name[:1].upper() }}
+                    </div>
+                    <div>
+                        <div class="text-white fw-bold fs-5">{{ booking.customer.Name }}</div>
+                        <div class="text-secondary small">ID: {{ booking.customer.CustomerID }}</div>
+                    </div>
+                </div>
+                <!-- <div class="d-grid">
+                    <a href="#" class="btn btn-outline-light btn-sm">View Profile</a>
+                </div> -->
+            </div>
+
+            <!-- Staff Requirement Card -->
+            <div class="glass-panel p-4 mb-4" style="border-radius: 16px; border: 2px solid #ffc107;">
+                <h6 class="text-warning small text-uppercase fw-bold mb-3"><i class="bi bi-people-fill me-2"></i>Staff Required</h6>
+                <div class="text-center py-3">
+                    <div class="display-4 text-warning fw-bold">{{ required_staff_count }}</div>
+                    <div class="text-secondary">Loaders</div>
+                </div>
+            </div>
+
+            <!-- Logistics Card -->
+            <div class="glass-panel p-4 mb-4" style="border-radius: 16px;">
+                <h6 class="text-secondary small text-uppercase fw-bold mb-3">Move Logistics</h6>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary">Distance</span>
+                    <span class="text-white">{{ booking.Distance }} km</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary">Truck Type</span>
+                    <span class="text-white">{{ booking.TruckType }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary">Date</span>
+                    <span class="text-white">{{ booking.MoveDate.strftime('%b %d, %Y') }}</span>
+                </div>
+            </div>
+
+            <!-- Payment Card -->
+            <div class="glass-panel p-4" style="border-radius: 16px;">
+                <h6 class="text-secondary small text-uppercase fw-bold mb-3">Payment</h6>
+                {% if booking.payments %}
+                {% for payment in booking.payments %}
+                <div class="p-3 bg-dark bg-opacity-50 rounded mb-2">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-white fw-bold">${{ payment.Amount }}</span>
+                        <span class="badge {{ 'bg-success' if payment.PaymentStatus == 'Paid' else 'bg-danger' }}">{{
+                            payment.PaymentStatus }}</span>
+                    </div>
+                    <div class="text-secondary small">{{ payment.PaymentDate.strftime('%Y-%m-%d') }}</div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-secondary small">No payment record.</p>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

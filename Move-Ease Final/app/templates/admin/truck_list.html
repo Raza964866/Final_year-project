@@ -1,0 +1,102 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Fleet Management - MoveEase{% endblock %}
+{% block header_title %}Fleet Management{% endblock %}
+{% block header_subtitle %}Overview of all registered trucks{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="glass-panel p-4" style="border-radius: 16px;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <h5 class="text-white mb-0">Trucks</h5>
+                <span class="badge bg-primary bg-opacity-25 text-primary rounded-pill">{{ trucks|length }} Units</span>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Vehicle Info</th>
+                        <th>Owner</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for truck in trucks %}
+                    <tr>
+                        <td class="ps-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-dark border border-secondary border-opacity-25 rounded d-flex align-items-center justify-content-center"
+                                    style="width: 48px; height: 48px;">
+                                    <i class="bi bi-truck text-secondary fs-5"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-white">{{ truck.TruckNumber }}</div>
+                                    <small class="text-secondary">{{ truck.TruckType }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-xs bg-primary bg-opacity-20 text-primary rounded-circle d-flex align-items-center justify-content-center"
+                                    style="width: 24px; height: 24px; font-size: 10px;">
+                                    {{ truck.truck_owner.Name[:1].upper() }}
+                                </div>
+                                <span class="text-white">{{ truck.truck_owner.Name }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            {% if truck.Status == 'Available' %}
+                            <span
+                                class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-3 rounded-pill">Available</span>
+                            {% elif truck.Status == 'In Transit' %}
+                            <span
+                                class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25 px-3 rounded-pill">In
+                                Transit</span>
+                            {% elif truck.Status == 'Pending' %}
+                            <span
+                                class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 px-3 rounded-pill">Pending</span>
+                            {% else %}
+                            <span class="badge bg-secondary px-3 rounded-pill">{{ truck.Status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('admin.truck_detail', id=truck.TruckID) }}"
+                                    class="btn btn-sm btn-outline-light">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                                {% if truck.Status == 'Pending' %}
+                                <form method="POST"
+                                    action="{{ url_for('admin.approve_truck', truck_id=truck.TruckID) }}"
+                                    class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success bg-gradient"><i
+                                            class="bi bi-check-lg"></i></button>
+                                </form>
+                                {% endif %}
+                                <form method="POST" action="{{ url_for('admin.delete_truck', truck_id=truck.TruckID) }}"
+                                    class="d-inline" onsubmit="return confirm('Delete this truck?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center py-5">
+                            <i class="bi bi-truck fs-1 text-secondary opacity-50"></i>
+                            <h5 class="text-white mt-3">No trucks registered</h5>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

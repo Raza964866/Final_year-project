@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Check Truck Availability - MoveEase{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="glass-panel rounded-4 p-4 mb-4">
+                <h2 class="mb-4">
+                    <i class="bi bi-calendar-check me-2"></i>
+                    Check Truck Availability
+                </h2>
+                
+                <form method="POST" class="row g-3">
+                    <div class="col-md-6">
+                        <label for="date" class="form-label">Select Date</label>
+                        <input type="date" class="form-control" id="date" name="date" 
+                               value="{{ selected_date or '' }}" required>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label for="truck_type" class="form-label">Truck Type (Optional)</label>
+                        <select class="form-select" id="truck_type" name="truck_type">
+                            <option value="">All Types</option>
+                            <option value="Mazda" {{ 'selected' if truck_type == 'Mazda' }}>Mazda</option>
+                            <option value="6-Wheeler" {{ 'selected' if truck_type == '6-Wheeler' }}>6-Wheeler</option>
+                            <option value="10-Wheeler" {{ 'selected' if truck_type == '10-Wheeler' }}>10-Wheeler</option>
+                            <option value="22-Wheeler" {{ 'selected' if truck_type == '22-Wheeler' }}>22-Wheeler</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="submit" class="btn btn-antigravity w-100">
+                            <i class="bi bi-search me-1"></i>Check
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            {% if searched %}
+            <div class="glass-panel rounded-4 p-4">
+                <h4 class="mb-3">
+                    <i class="bi bi-truck me-2"></i>
+                    Availability Results for {{ selected_date }}
+                </h4>
+                
+                {% if truck_counts %}
+                <div class="row mb-4">
+                    {% for type, count in truck_counts.items() %}
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-dark border-light">
+                            <div class="card-body text-center">
+                                <h5 class="card-title text-success">{{ type }}</h5>
+                                <h3 class="text-white">{{ count }}</h3>
+                                <small class="text-muted">Available</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-dark table-striped">
+                        <thead>
+                            <tr>
+                                <th>Truck Number</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for truck in available_trucks %}
+                            <tr>
+                                <td>{{ truck.TruckNumber }}</td>
+                                <td>
+                                    <span class="badge bg-primary">{{ truck.TruckType }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success">{{ truck.Status }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    No trucks available for the selected date{% if truck_type %} and type ({{ truck_type }}){% endif %}.
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Set minimum date to today
+document.getElementById('date').min = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}

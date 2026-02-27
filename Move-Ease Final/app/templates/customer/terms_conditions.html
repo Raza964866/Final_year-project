@@ -1,0 +1,97 @@
+{% extends 'customer/base.html' %}
+{% block title %}Terms & Conditions - MoveEase{% endblock %}
+
+{% block head %}
+<style>
+    .terms-container {
+        max-width: 900px;
+        margin: 50px auto 100px;
+        background: var(--surface-glass);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border-light);
+        border-radius: 20px;
+        padding: 50px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .terms-section {
+        margin-bottom: 40px;
+    }
+
+    .terms-section h2 {
+        color: var(--accent-primary);
+        font-size: 1.5rem;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--border-light);
+        padding-bottom: 10px;
+    }
+
+    .terms-section p {
+        color: var(--text-secondary);
+        line-height: 1.8;
+        margin-bottom: 15px;
+    }
+
+    .terms-section ul {
+        color: var(--text-secondary);
+        padding-left: 20px;
+    }
+
+    .terms-section ul li {
+        margin-bottom: 10px;
+    }
+
+    .last-updated {
+        text-align: center;
+        margin-top: 50px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-light);
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container" style="padding-top: var(--nav-height);">
+    <div class="terms-container">
+        <h1 class="text-center mb-5 display-5 fw-bold">Terms & Conditions</h1>
+
+        <div class="terms-section">
+            <h2>1. Introduction</h2>
+            <p>Welcome to MoveEase. By booking our relocation services, you accept our terms of use. Our platform ensures a smooth experience with Live GPS Tracking and an intelligent AI Support Agent to assist you at every step.</p>
+        </div>
+
+        <div class="terms-section">
+            <h2>2. Booking & Cancellation</h2>
+            <p>You can cancel your booking at any time before payment. Payment is required within 24 hours after your move is approved. Please Book at least 3 days in advance so we can prepare everything for you.</p>
+        </div>
+
+        <div class="terms-section">
+            <h2>3. Payment Rules</h2>
+            <p>Payment is secure and easy. You needs to pay within 24 hours after your move is approved. If payment is not received within 24 hours, your booking will be automatically cancelled. The price covers your truck, staff, and the distance traveled.</p>
+        </div>
+
+        <div class="terms-section">
+            <h2>4. Safety & Insurance</h2>
+            <p>Your items are insured while we move them! We cover basic damages during transit. Please note that we cannot be responsible for very expensive items like jewelry or cash, so please keep those with you.</p>
+        </div>
+
+        <div class="terms-section">
+            <h2>5. Service Area</h2>
+            <p>We can help you move almost anywhere! Our trucks can travel up to 400 km from the startup point. We might decline a move if the location is unsafe for our team.</p>
+        </div>
+
+        <div class="terms-section">
+            <h2>6. Privacy</h2>
+            <p>We respect your privacy. We only use your name and address to help you move, and we keep your data safe.</p>
+        </div>
+
+        <div class="last-updated">
+            Last Updated: January 6, 2026
+        </div>
+    </div>
+</div>
+
+{% endblock %}

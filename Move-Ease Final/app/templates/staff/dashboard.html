@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard - MoveEase</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #020617 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .navbar {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .job-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .job-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="bi bi-truck me-2"></i>MoveEase Staff
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{{ url_for('staff.pending_task') }}">Pending Tasks</a>
+                <a class="nav-link" href="{{ url_for('staff.staff_review') }}">My Reviews</a>
+                <a class="nav-link" href="{{ url_for('auth.staff_login') }}">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="mb-1">Dashboard</h2>
+                <p class="text-secondary">Welcome back! Here's an overview of your assigned tasks.</p>
+            </div>
+        </div>
+
+        <!-- Metrics Grid -->
+        <div class="row g-4 mb-5">
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="glass-panel p-4 rounded-4 h-100 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                    <div class="position-absolute top-0 end-0 p-3 opacity-10">
+                        <i class="bi bi-calendar-check fs-1 text-primary"></i>
+                    </div>
+                    <div>
+                        <div class="text-secondary mb-1">Total Assigned</div>
+                        <div class="fs-2 fw-bold text-white">{{ bookings|length }}</div>
+                    </div>
+                    <div class="mt-3">
+                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-3">
+                            All Time
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="glass-panel p-4 rounded-4 h-100 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                    <div class="position-absolute top-0 end-0 p-3 opacity-10">
+                        <i class="bi bi-check-circle fs-1 text-success"></i>
+                    </div>
+                    <div>
+                        <div class="text-secondary mb-1">Completed</div>
+                        <div class="fs-2 fw-bold text-white">{{ bookings|selectattr('Status', 'equalto', 'Completed')|list|length }}</div>
+                    </div>
+                    <div class="mt-3">
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3">
+                            Success Rate
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="glass-panel p-4 rounded-4 h-100 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                    <div class="position-absolute top-0 end-0 p-3 opacity-10">
+                        <i class="bi bi-hourglass-split fs-1 text-warning"></i>
+                    </div>
+                    <div>
+                        <div class="text-secondary mb-1">Pending</div>
+                        <div class="fs-2 fw-bold text-white">{{ bookings|selectattr('Status', 'equalto', 'Pending')|list|length }}</div>
+                    </div>
+                    <div class="mt-3">
+                        <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 rounded-pill px-3">
+                            Received
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="glass-panel p-4 rounded-4 h-100 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                    <div class="position-absolute top-0 end-0 p-3 opacity-10">
+                        <i class="bi bi-play-circle fs-1 text-info"></i>
+                    </div>
+                    <div>
+                        <div class="text-secondary mb-1">In Progress</div>
+                        <div class="fs-2 fw-bold text-white">{{ bookings|selectattr('Status', 'equalto', 'Approved')|list|length }}</div>
+                    </div>
+                    <div class="mt-3">
+                        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 rounded-pill px-3">
+                            Active
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assigned Bookings Section -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="m-0">Your Assigned Jobs</h3>
+        </div>
+
+        {% if bookings %}
+        <div class="row g-3">
+            {% for booking in bookings %}
+            <div class="col-12">
+                <div class="glass-panel job-card rounded-4">
+                    <div class="row g-0">
+                        <div class="col-md-8">
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <span class="fw-bold text-primary font-monospace">#{{ booking.ReferenceNumber }}</span>
+                                    {% set status_color = 'primary' %}
+                                    {% if booking.Status == 'Completed' %}{% set status_color = 'success' %}
+                                    {% elif booking.Status == 'Pending' %}{% set status_color = 'warning' %}
+                                    {% elif booking.Status == 'Approved' %}{% set status_color = 'info' %}
+                                    {% endif %}
+                                    <span class="badge bg-{{ status_color }} bg-opacity-10 text-{{ status_color }} border border-{{ status_color }} border-opacity-25 rounded-pill px-3">
+                                        {{ booking.Status }}
+                                    </span>
+                                </div>
+                                
+                                <div class="row g-3">
+                                    <div class="col-sm-6">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-primary bg-opacity-10 p-2 rounded-circle me-3 text-primary">
+                                                <i class="bi bi-person fs-6"></i>
+                                            </div>
+                                            <div>
+                                                <div class="text-secondary small">Customer</div>
+                                                <div class="fw-medium">{{ booking.customer.Name }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-warning bg-opacity-10 p-2 rounded-circle me-3 text-warning">
+                                                <i class="bi bi-calendar-event fs-6"></i>
+                                            </div>
+                                            <div>
+                                                <div class="text-secondary small">Move Date</div>
+                                                <div class="fw-medium">{{ booking.MoveDate.strftime('%b %d, %Y at %H:%M') }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-4 h-100 d-flex flex-column justify-content-between">
+                                <div class="timeline-simple">
+                                    <div class="mb-3">
+                                        <div class="d-flex align-items-center mb-1">
+                                            <div class="bg-success rounded-circle me-2" style="width: 8px; height: 8px;"></div>
+                                            <div class="text-secondary small">Pickup</div>
+                                        </div>
+                                        <div class="text-white small text-truncate">{{ booking.PickupAddress }}</div>
+                                    </div>
+                                    <div>
+                                        <div class="d-flex align-items-center mb-1">
+                                            <div class="bg-danger rounded-circle me-2" style="width: 8px; height: 8px;"></div>
+                                            <div class="text-secondary small">Dropoff</div>
+                                        </div>
+                                        <div class="text-white small text-truncate">{{ booking.DropoffAddress }}</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-3">
+                                    {% if booking.Status == 'Completed' %}
+                                    <a href="{{ url_for('staff.booking_reviews', booking_id=booking.BookingID) }}" class="btn btn-outline-light btn-sm rounded-pill w-100">
+                                        <i class="bi bi-star me-2"></i> View Reviews
+                                    </a>
+                                    {% else %}
+                                    <span class="text-secondary small text-center d-block">
+                                        <i class="bi bi-info-circle me-1"></i> Actions available on update
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="glass-panel p-5 rounded-4 text-center">
+            <div class="bg-primary bg-opacity-10 p-4 rounded-circle d-inline-block mb-4">
+                <i class="bi bi-inbox fs-1 text-primary"></i>
+            </div>
+            <h3>No Jobs Assigned</h3>
+            <p class="text-secondary">You currently have no bookings assigned to you. <br>Check back later or contact your administrator.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

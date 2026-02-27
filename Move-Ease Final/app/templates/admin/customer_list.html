@@ -1,0 +1,76 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Customers - MoveEase Admin{% endblock %}
+{% block header_title %}Customer Management{% endblock %}
+{% block header_subtitle %}View and manage customer accounts{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="glass-panel p-4" style="border-radius: 16px;">
+        <div class="mb-4">
+            <h5 class="text-white mb-0">All Customers</h5>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Name</th>
+                        <th>Contact Info</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in customers %}
+                    <tr>
+                        <td class="ps-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-primary bg-opacity-20 text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                                    style="width: 40px; height: 40px;">
+                                    {{ c.Name[:1].upper() }}
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-white">{{ c.Name }}</div>
+                                    <small class="text-secondary">ID: {{ c.CustomerID }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="text-white mb-1"><i class="bi bi-envelope me-2 text-secondary"></i>{{
+                                    c.Email }}</span>
+                                <span class="text-secondary small"><i class="bi bi-telephone me-2"></i>{{ c.Phone
+                                    }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('admin.customer_detail', id=c.CustomerID) }}"
+                                    class="btn btn-sm btn-outline-light">
+                                    <i class="bi bi-person-lines-fill"></i> View Profile
+                                </a>
+                                <form method="POST"
+                                    action="{{ url_for('admin.delete_customer', customer_id=c.CustomerID) }}"
+                                    class="d-inline"
+                                    onsubmit="return confirm('Are you sure you want to delete this customer?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="text-center py-5">
+                            <div class="text-secondary opacity-50 mb-2"><i class="bi bi-people fs-1"></i></div>
+                            <h5 class="text-white">No customers found</h5>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

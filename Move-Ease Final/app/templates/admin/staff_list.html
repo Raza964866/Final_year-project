@@ -1,0 +1,87 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Staff Management - MoveEase{% endblock %}
+{% block header_title %}Staff Management{% endblock %}
+{% block header_subtitle %}Overview of all active staff members{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="glass-panel p-4" style="border-radius: 16px;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <h5 class="text-white mb-0">Active Staff</h5>
+                <span class="badge bg-primary bg-opacity-25 text-primary rounded-pill">{{ staff|length }} Members</span>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('admin.staff_inactive_list') }}" class="btn btn-outline-warning position-relative">
+                    <i class="bi bi-person-exclamation me-2"></i>Pending Approvals
+                </a>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Staff Member</th>
+                        <th>Contact</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in staff %}
+                    <tr>
+                        <td class="ps-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-info bg-opacity-20 text-info rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                                    style="width: 40px; height: 40px;">
+                                    {{ s.Name[:1].upper() }}
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-white">{{ s.Name }}</div>
+                                    <small class="text-secondary">ID: {{ s.StaffID }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="text-white mb-1"><i class="bi bi-envelope me-2 text-secondary"></i>{{
+                                    s.Email }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span
+                                class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-3 rounded-pill">{{
+                                s.Status }}</span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('admin.staff_detail', id=s.StaffID) }}"
+                                    class="btn btn-sm btn-outline-light">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                                <form method="POST" action="{{ url_for('admin.delete_staff', staff_id=s.StaffID) }}"
+                                    class="d-inline"
+                                    onsubmit="return confirm('Are you sure you want to delete this staff member?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center py-5">
+                            <i class="bi bi-person-badge fs-1 text-secondary opacity-50"></i>
+                            <h5 class="text-white mt-3">No active staff found</h5>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - MoveEase{% endblock %}
+
+{% block breadcrumbs %}
+<a href="{{ url_for('index') }}">Home</a> <span>/</span> Dashboard
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+        .glass-panel {
+            padding: 1.25rem !important;
+            /* Smaller padding on mobile */
+        }
+
+        h2.display-6 {
+            font-size: 2rem;
+            /* Smaller stats numbers */
+        }
+
+        /* Responsive Table - Card View */
+        .table-responsive {
+            overflow: visible;
+            /* Allow cards to flow */
+        }
+
+        .table thead {
+            display: none;
+            /* Hide headers */
+        }
+
+        .table tbody tr {
+            display: block;
+            margin-bottom: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05) !important;
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .table tbody td {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border: none;
+            text-align: right;
+        }
+
+        .table tbody td::before {
+            content: attr(data-label);
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-right: 1rem;
+            text-align: left;
+        }
+
+        /* Specific adjustments for cell content */
+        .table tbody td:last-child {
+            display: block;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: right;
+        }
+
+        .table tbody td:last-child::before {
+            display: none;
+        }
+
+        .table tbody td .d-flex.flex-column {
+            align-items: flex-end;
+            /* Align multi-line text to right */
+        }
+
+        /* Actions buttons container on mobile */
+        .table tbody td .d-flex.justify-content-end {
+            width: 100%;
+            justify-content: flex-end !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <!-- Welcome Section -->
+    <div class="col-12">
+        <div class="glass-panel p-4 d-flex justify-content-between align-items-center flex-wrap gap-3"
+            style="border-radius: 16px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(15, 23, 42, 0.5));">
+            <div>
+                <h2 class="mb-1">Welcome back, {{ session.customer_name }}! 👋</h2>
+                <p class="text-secondary mb-0">Here's what's happening with your moves today.</p>
+            </div>
+            <div class="d-flex flex-column flex-sm-row gap-2 w-100 w-sm-auto mt-2 mt-sm-0">
+                <a href="{{ url_for('customer.check_availability') }}"
+                    class="btn btn-outline-primary px-4 py-2 flex-fill text-center">
+                    <i class="bi bi-calendar-check me-2"></i>Check Availability
+                </a>
+                <a href="{{ url_for('customer.smart_move_planner') }}"
+                    class="btn btn-outline-info px-4 py-2 flex-fill text-center">
+                    <i class="fas fa-brain me-2"></i>Smart Planner
+                </a>
+                <a href="{{ url_for('customer.booking') }}" class="btn btn-antigravity flex-fill text-center">
+                    <i class="bi bi-plus-lg me-2"></i>Book New Move
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="col-sm-6 col-md-4">
+        <div class="glass-panel p-4 h-100" style="border-radius: 16px;">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="p-3 rounded-circle bg-primary bg-opacity-10 text-primary">
+                    <i class="bi bi-box-seam fs-4"></i>
+                </div>
+                <h5 class="mb-0 text-white">Active Moves</h5>
+            </div>
+            <h2 class="display-6 fw-bold text-white mb-0">
+                {{ bookings | selectattr("Status", "equalto", "Approved") | list | length + bookings |
+                selectattr("Status", "equalto", "Pending") | list | length }}
+            </h2>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-4">
+        <div class="glass-panel p-4 h-100" style="border-radius: 16px;">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="p-3 rounded-circle bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-check-circle fs-4"></i>
+                </div>
+                <h5 class="mb-0 text-white">Completed</h5>
+            </div>
+            <h2 class="display-6 fw-bold text-white mb-0">
+                {{ bookings | selectattr("Status", "equalto", "Completed") | list | length }}
+            </h2>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-4">
+        <div class="glass-panel p-4 h-100" style="border-radius: 16px;">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="p-3 rounded-circle bg-info bg-opacity-10 text-info">
+                    <i class="bi bi-wallet2 fs-4"></i>
+                </div>
+                <h5 class="mb-0 text-white">Total Spent</h5>
+            </div>
+            <h2 class="display-6 fw-bold text-white mb-0">
+                {% set total_spent = namespace(value=0) %}
+                {% for booking in bookings %}
+                {% if booking.BookingID in booking_payments %}
+                {% set total_spent.value = total_spent.value + booking_payments[booking.BookingID] %}
+                {% endif %}
+                {% endfor %}
+                <span class="fs-4">PKR</span> {{ total_spent.value }}
+            </h2>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Bookings -->
+<div class="glass-panel p-4" style="border-radius: 16px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="mb-0 text-white">Recent Activity</h4>
+    </div>
+
+    {% if bookings %}
+    <div class="table-responsive">
+        <table class="table table-dark table-hover mb-0" style="background: transparent;">
+            <thead>
+                <tr style="border-bottom: 1px solid var(--border-light);">
+                    <th class="py-3 text-secondary fw-medium">Reference</th>
+                    <th class="py-3 text-secondary fw-medium">Route</th>
+                    <th class="py-3 text-secondary fw-medium">Date</th>
+                    <th class="py-3 text-secondary fw-medium">Truck</th>
+                    <th class="py-3 text-secondary fw-medium">Amount</th>
+                    <th class="py-3 text-secondary fw-medium">Status</th>
+                    <th class="py-3 text-secondary fw-medium text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle;">
+                    <td class="py-3" data-label="Reference">
+                        <span class="text-white fw-bold">#{{ booking.ReferenceNumber }}</span>
+                    </td>
+                    <td class="py-3" data-label="Route">
+                        <div class="d-flex flex-column">
+                            <span class="text-white small text-truncate" style="max-width: 150px;">{{
+                                booking.PickupAddress }}</span>
+                            <span class="text-secondary small text-truncate" style="max-width: 150px;"><i
+                                    class="bi bi-arrow-down-short"></i> {{ booking.DropoffAddress }}</span>
+                        </div>
+                    </td>
+                    <td class="py-3" data-label="Date">
+                        <div class="d-flex flex-column">
+                            <span class="text-white">{{ booking.MoveDate.strftime('%b %d, %Y') }}</span>
+                            <span class="text-secondary small">{{ booking.MoveDate.strftime('%I:%M %p') }}</span>
+                        </div>
+                    </td>
+                    <td class="py-3" data-label="Truck">
+                        <span
+                            class="badge bg-secondary bg-opacity-25 text-light fw-normal border border-secondary border-opacity-25">
+                            {{ booking.TruckType or 'Mazda' }}
+                        </span>
+                    </td>
+                    <td class="py-3 text-success fw-bold" data-label="Amount">
+                        PKR {{ booking_payments.get(booking.BookingID, 0) }}
+                    </td>
+                    <td class="py-3" data-label="Status">
+                        {% if booking.Status == 'Approved' %}
+                        <span
+                            class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill">Approved</span>
+                        {% elif booking.Status == 'Pending' %}
+                        <span
+                            class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25 px-3 py-2 rounded-pill">Pending</span>
+                        {% elif booking.Status == 'Canceled' %}
+                        <span
+                            class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25 px-3 py-2 rounded-pill">Canceled</span>
+                        {% elif booking.Status == 'Completed' %}
+                        <span
+                            class="badge bg-primary bg-opacity-25 text-primary border border-primary border-opacity-25 px-3 py-2 rounded-pill">Completed</span>
+                        {% else %}
+                        <span class="badge bg-secondary px-3 py-2 rounded-pill">{{ booking.Status }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3">
+                        <div class="d-flex flex-column flex-sm-row gap-2 justify-content-end">
+                            <a href="{{ url_for('customer.view_booking_details', booking_id=booking.BookingID) }}"
+                                class="btn btn-sm btn-outline-light">View</a>
+                            {% if booking.Status == 'Approved' %}
+                            <a href="{{ url_for('customer.payment', booking_id=booking.BookingID) }}"
+                                class="btn btn-sm btn-success">Pay</a>
+                            {% endif %}
+                            {% set now = moment.utcnow() %}
+                            {% set hours_left = ((booking.MoveDate - now).total_seconds() / 3600) %}
+                            {% if booking.Status not in ['Canceled', 'Paid', 'Completed'] and booking.CancellationStatus
+                            != 'Rejected' and hours_left > 48 %}
+                            <button class="btn btn-sm btn-danger"
+                                onclick="cancelBooking({{ booking.BookingID }})">Cancel</button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <div class="mb-3">
+            <i class="bi bi-calendar-x fs-1 text-secondary opacity-50"></i>
+        </div>
+        <h5 class="text-white">No bookings found</h5>
+        <p class="text-secondary">You haven't made any moves yet.</p>
+        <a href="{{ url_for('customer.booking') }}" class="btn btn-outline-light btn-sm mt-2">Create First Booking</a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function cancelBooking(bookingId) {
+        if (confirm('Are you sure you want to cancel this booking? cancellation fees may apply if within 48 hours.')) {
+            fetch("{{ url_for('customer.confirm_cancel_booking', booking_id=0) }}".replace('/0', '/' + bookingId), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            }).then(response => {
+                if (response.ok) {
+                    window.location.reload();
+                } else {
+                    alert('Failed to cancel booking. Please try again.');
+                }
+            });
+        }
+    }
+</script>
+{% endblock %}
